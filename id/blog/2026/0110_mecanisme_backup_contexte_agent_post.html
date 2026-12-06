@@ -1,0 +1,1257 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="id">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sliding Window dan Vague Froide: Ketika Konteks Agent Meledak dan Perlu Mengarsipkan tanpa Kehilangan Data — Cheroliv</title>
+
+    
+        <link rel="canonical" href="https://cheroliv.com/id/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+
+        <!-- che-i18n:hreflang:start -->
+        
+            <link rel="alternate" hreflang="fr" href="https://cheroliv.com/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="en" href="https://cheroliv.com/en/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="zh" href="https://cheroliv.com/zh/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="hi" href="https://cheroliv.com/hi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="es" href="https://cheroliv.com/es/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ar" href="https://cheroliv.com/ar/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="bn" href="https://cheroliv.com/bn/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="pt" href="https://cheroliv.com/pt/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ru" href="https://cheroliv.com/ru/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ur" href="https://cheroliv.com/ur/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="it" href="https://cheroliv.com/it/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="nl" href="https://cheroliv.com/nl/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="de" href="https://cheroliv.com/de/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="el" href="https://cheroliv.com/el/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="tr" href="https://cheroliv.com/tr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="vi" href="https://cheroliv.com/vi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="th" href="https://cheroliv.com/th/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="id" href="https://cheroliv.com/id/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ko" href="https://cheroliv.com/ko/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ja" href="https://cheroliv.com/ja/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="sr" href="https://cheroliv.com/sr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="fa" href="https://cheroliv.com/fa/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="x-default" href="https://cheroliv.com/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+        
+        <!-- che-i18n:hreflang:end -->
+
+        <!-- Open Graph -->
+        <meta property="og:site_name" content="Cheroliv"/>
+        <meta property="og:title" content="Sliding Window dan Vague Froide: Ketika Konteks Agent Meledak dan Perlu Mengarsipkan tanpa Kehilangan Data — Cheroliv"/>
+        <meta property="og:description" content="Setelah berbulan-bulan sesi Opencode, file tata kelola membengkak. 5200 baris dimuat secara otomatis. Saya mengonsepkan mekanisme sliding window dan &quot;vague froide identique&quot; untuk menjaga konteks aktif tetap ringan tanpa kehilangan apa pun."/>
+        <meta property="og:type" content="article"/>
+        <meta property="og:url" content="https://cheroliv.com/id/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+        <meta property="og:locale" content="id_ID"/>
+        <meta property="og:image" content="https://cheroliv.com/og-images/fr/blog/2026/0110_mecanisme_backup_contexte_agent_post.png"/>
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary"/>
+        <meta name="twitter:title" content="Sliding Window dan Vague Froide: Ketika Konteks Agent Meledak dan Perlu Mengarsipkan tanpa Kehilangan Data — Cheroliv"/>
+        <meta name="twitter:description" content="Setelah berbulan-bulan sesi Opencode, file tata kelola membengkak. 5200 baris dimuat secara otomatis. Saya mengonsepkan mekanisme sliding window dan &quot;vague froide identique&quot; untuk menjaga konteks aktif tetap ringan tanpa kehilangan apa pun."/>
+        <meta name="twitter:image" content="https://cheroliv.com/og-images/fr/blog/2026/0110_mecanisme_backup_contexte_agent_post.png"/>
+        <meta name="description" content="Setelah berbulan-bulan sesi Opencode, file tata kelola membengkak. 5200 baris dimuat secara otomatis. Saya mengonsepkan mekanisme sliding window dan &quot;vague froide identique&quot; untuk menjaga konteks aktif tetap ringan tanpa kehilangan apa pun."/>
+    
+
+    <!-- RSS feed autodiscovery -->
+    <link rel="alternate" type="application/rss+xml" title="Cheroliv — RSS Feed" href="https://cheroliv.com/feed.xml"/>
+
+    <script>
+        // IIFE to avoid polluting global scope
+        (function() {
+          try {
+            const theme = localStorage.getItem('preferred-theme');
+            if (theme) {
+              document.documentElement.setAttribute('data-bs-theme', theme);
+            }
+          } catch (e) {
+            // Reading from localStorage can fail in private browsing mode on some browsers
+            console.warn('Could not set theme from localStorage', e);
+          }
+        })();
+    </script>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet" integrity="sha384-Bk5cbLkZQ5raZ0+H2/+VbfYx3WpvxvQK4zqXZr7sYODuaX7bKXoSOnipQxkaS8sv" crossorigin="anonymous" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- intl-tel-input CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/css/intlTelInput.css" integrity="sha384-huckmaRY7yjByQizNg4/mcNFFWSCC1CCl6aFYN9cGKc7zuKh7+XNuoSpLwyEgCmk" crossorigin="anonymous">
+
+    <!-- highlight.js: theme will be managed dynamically by script.js -->
+    <link id="highlight-js-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/default.min.css" integrity="sha384-4Y0nObtF3CbKnh+lpzmAVdAMtQXl+ganWiiv73RcGVdRdfVIya8Cao1C8ZsVRRDz" crossorigin="anonymous">
+
+    <!-- Custom CSS -->
+    <link href="../../css/styles.css?v=20261109-2" rel="stylesheet" />
+
+    <link href="../../css/asciidoctor.css" rel="stylesheet"/>
+
+
+
+    <!-- Favicon -->
+    <link rel="shortcut icon"
+          href="../../img/cheroliv_logo_icon.png"/>
+
+
+
+    <!-- Meta tags pour SEO -->
+    <meta name="author" content="Cheroliv"/>
+
+    <!-- Duplicate content mitigation: pilot-batch mirrors the main blog -->
+    
+
+    <!-- Structured data: WebSite + Person -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://cheroliv.com/#website",
+          "url": "https://cheroliv.com/",
+          "name": "Cheroliv - Pengembang Pelatih | Rekayasa Pedagogis",
+          "inLanguage": "id",
+          "publisher": { "@id": "https://cheroliv.com/#person" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://cheroliv.com/#person",
+          "name": "Cheroliv",
+          "url": "https://cheroliv.com/",
+          "jobTitle": "Pengembang Pelatih | Rekayasa Pedagogis",
+          "sameAs": [ "https://github.com/cheroliv" ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+<div class="main-content-wrapper">
+    <div>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top" data-pagefind-ignore>
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="../../index.html#home">
+                <i class="bi bi-code-slash me-2"></i>
+                Cheroliv
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Alihkan navigasi">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-start">
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#home' : content.rootpath + 'index.html#home'}">Beranda</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#about' : content.rootpath + 'index.html#about'}">À propos</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#services' : content.rootpath + 'index.html#services'}">Services</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#expertises' : content.rootpath + 'index.html#expertise'}">Keahlian</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#formations' : content.rootpath + 'index.html#formations'}">Formations</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#portfolio' : content.rootpath + 'index.html#portfolio'}">Portfolio</a>-->
+<!--                    </li>-->
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../blog.html">Blog</a>
+                    </li>
+<!--                    <li class="nav-item dropdown">-->
+<!--                        <a class="nav-link dropdown-toggle"-->
+<!--                           href="#"-->
+<!--                           id="memosDropdown"-->
+<!--                           role="button"-->
+<!--                           data-bs-toggle="dropdown"-->
+<!--                           aria-expanded="false">-->
+<!--                            <i class="fa-duotone fa-memo"></i> Memos-->
+<!--                        </a>-->
+<!--                        <ul class="dropdown-menu" aria-labelledby="memosDropdown">-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0052_memo_jvm_post.html'}"><i class="fa-brands fa-java"></i> jvm</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0053_memo_kotlin_post.html'}"><i class="fa-brands fa-korvue"></i> kotlin</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0047_memo_gradle_post.html'}"><i class="fa-solid fa-industry"></i> gradle</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0060_memo_js_post.html'}"><i class="fa-brands fa-square-js"></i> javascript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0063_memo_ts_post.html'}"><i class="fa-brands fa-square-js"></i> typescript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0062_memo_css_post.html'}"><i class="fa-brands fa-css3-alt"></i> css</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0061_memo_html_post.html'}"><i class="fa-brands fa-html5"></i> html</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0066_memo_python_post.html'}"><i class="fa-brands fa-python"></i> python</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0021_memo_git_post.html'}"><i class="fa-brands fa-git-alt"></i> git</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2021/0030_memo_linux_post.html'}"><i class="fa-brands fa-linux"></i> linux</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0054_memo_cadrage_post.html'}"><i class="fa-solid fa-arrows-split-up-and-left"></i> cadrage</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0031_memo_design_system_post.html'}"><i class="fa-solid fa-pencil"></i> design system</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0016_asciidoc_markdown_memo_post.html'}"><i class="fa-brands fa-markdown"></i> asciidoc/markdown</a></li>-->
+<!--                        </ul>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#contact' : content.rootpath + 'index.html#contact'}">Contact</a>-->
+<!--                    </li>-->
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../index.html#contact">Kontak</a>
+                    </li>
+                </ul>
+                <!-- Theme Switcher moved outside the ul for simpler flexbox calculation -->
+                <div class="nav-item dropdown theme-switcher-container ms-lg-3">
+                    <button class="btn btn-outline-secondary dropdown-toggle theme-dropdown-btn"
+                            type="button"
+                            id="themeDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Pilih tema antarmuka">
+                        <i class="bi bi-sun"></i>
+                        <span id="current-theme" class="visually-hidden">Jelas</span>
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="themeDropdown">
+                        <li><button class="dropdown-item theme-option"
+                                    type="button"
+                                    data-theme="light">
+                            <i class="bi bi-sun me-2"></i>Terang
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="dark">
+                            <i class="bi bi-moon me-2"></i>Gelap
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="high-contrast">
+                            <i class="bi bi-circle-half me-2"></i>Kontras tinggi
+                        </button></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:start -->
+                <div class="nav-item dropdown lang-switcher-container ms-lg-2">
+                    <button class="btn btn-outline-secondary dropdown-toggle lang-dropdown-btn"
+                            type="button"
+                            id="langDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Pilih bahasa">
+                        <span class="me-1">🇮🇩</span>
+                        <span class="ms-1">ID</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
+                        <li><a class="dropdown-item lang-option" href="../../../en/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="en">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇧</span>English
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../zh/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="zh">
+                            <span class="lang-flag me-2" aria-hidden="true">🇨🇳</span>中文
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../hi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="hi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇳</span>हिन्दी
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../es/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="es">
+                            <span class="lang-flag me-2" aria-hidden="true">🇪🇸</span>Español
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="fr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇫🇷</span>Français
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ar/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ar">
+                            <span class="lang-flag me-2" aria-hidden="true">🇸🇦</span>العربية
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../bn/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="bn">
+                            <span class="lang-flag me-2" aria-hidden="true">🇧🇩</span>বাংলা
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../pt/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="pt">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇹</span>Português
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ru/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ru">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇺</span>Русский
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ur/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ur">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇰</span>اردو
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../it/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="it">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇹</span>Italiano
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../nl/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="nl">
+                            <span class="lang-flag me-2" aria-hidden="true">🇳🇱</span>Nederlands
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../de/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="de">
+                            <span class="lang-flag me-2" aria-hidden="true">🇩🇪</span>Deutsch
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../el/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="el">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇷</span>Ελληνικά
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../tr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="tr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇷</span>Türkçe
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../vi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="vi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇻🇳</span>Tiếng Việt
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../th/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="th">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇭</span>ไทย
+                        </a></li>
+                        <li><a class="dropdown-item lang-option active" href="0110_mecanisme_backup_contexte_agent_post.html" data-lang="id">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇩</span>Bahasa Indonesia
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ko/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ko">
+                            <span class="lang-flag me-2" aria-hidden="true">🇰🇷</span>한국어
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ja/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ja">
+                            <span class="lang-flag me-2" aria-hidden="true">🇯🇵</span>日本語
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../sr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="sr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇸</span>Srpski
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../fa/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="fa">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇷</span>فارسی
+                        </a></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:end -->
+            </div>
+        </div>
+    </nav>
+</div>
+    <main class="container main-content-padding" id="main-content">
+        <article>
+            <script type="application/ld+json">
+                {
+                  "@context": "https://schema.org",
+                  "@graph": [
+                    {
+                      "@type": "Article",
+                      "mainEntityOfPage": { "@type": "WebPage", "@id": "https:\/\/cheroliv.com\/blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html"},
+                      "headline": "Sliding Window dan Vague Froide: Ketika Konteks Agent Meledak dan Perlu Mengarsipkan tanpa Kehilangan Data",
+                      "description": "Kelanjutan dari strategi tata kelola agen saya. Ketika 150+ sesi membuat konteks meledak, saya mengonsepkan mekanisme backup berdasarkan pola Hot\/Warm\/Cold Storage \u2014 tanpa kehilangan apa pun, tanpa mengubah dataset.",
+                      "datePublished": "2026-04-26",
+                      "dateModified": "2026-04-26",
+                      "author": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv", "url": "https://cheroliv.com/" },
+                      "publisher": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv" },
+                      "url": "https:\/\/cheroliv.com\/blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html",
+                      "inLanguage": "id"
+                    },
+                    {
+                      "@type": "BreadcrumbList",
+                      "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "Beranda", "item": "https:\/\/cheroliv.com\/"},
+                        { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https:\/\/cheroliv.com\/blog.html"},
+                        { "@type": "ListItem", "position": 3, "name": "Sliding Window dan Vague Froide: Ketika Konteks Agent Meledak dan Perlu Mengarsipkan tanpa Kehilangan Data", "item": "https:\/\/cheroliv.com\/blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html"}
+                      ]
+                    }
+                  ]
+                }
+            </script>
+            <header class="page-header mb-4">
+                <h1 class="h2">Sliding Window dan Vague Froide: Ketika Konteks Agent Meledak dan Perlu Mengarsipkan tanpa Kehilangan Data</h1>
+                <p class="lead">
+                    <em>Diterbitkan 26 April 2026</em>
+                    
+                </p>
+            </header>
+
+            <div class="content" data-pagefind-body><div class="sect1">
+<h2 id="_ringkasan">Ringkasan</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Setelah 48 sesi pada satu proyek dan total 150+ sesi, sistem tata kelola Eager/Lazy yang telah saya bangun dengan cermat mulai terasa sesak. File agen, yang seharusnya ringan, mencapai akumulasi 5200 baris. Konteks yang terisi otomatis meningkat lebih cepat daripada kemampuan saya untuk mengendalikannya. Artikel ini menceritakan bagaimana saya mengonseptualisasikan mekanisme backup — di antara sliding window dan gelombang dingin yang identik — untuk menjaga konteks aktif tetap ringan tanpa pernah kehilangan apa pun.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sinyal_5200_baris">Sinyal: 5200 Baris</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Saya sedang berada di tengah sesi 048 pada`magic-stick`, proyek build ISO Linux live saya. Opencode mengawasi saya. Seperti biasa, ia secara otomatis memuat file Eager saya di awal sesi —<code>AGENT.adoc</code>, <code>PROMPT_REPRISE.adoc</code>, <code>.agents/INDEX.adoc</code>. Tidak ada yang aneh.</p>
+</div>
+<div class="paragraph">
+<p>Kecuali ada sesuatu yang salah. Responsnya menjadi lebih lambat. Penalarannya lebih dangkal. Agen tersebut melupakan detail yang ada di hadapannya dua pesan sebelumnya.</p>
+</div>
+<div class="paragraph">
+<p>Saya membuka terminal dan mengetik:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">wc -l .agents/INDEX.adoc .agents/SESSIONS_HISTORY.adoc \
+  .agents/archives/COMPLETED_TASKS_ARCHIVE_2026-04.adoc</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>260 baris untuk INDEX. 55 untuk SESSIONS_HISTORY.<strong>1756 untuk `COMPLETED_TASKS_ARCHIVE</strong>.</p>
+</div>
+<div class="paragraph">
+<p>Folder tersebut`sessions/`menambahkan lagi ~3200 baris. Total:<strong>5200 baris</strong>konteks yang dimuat, dengan satu atau lain cara, ke dalam otak sementara agen.</p>
+</div>
+<div class="paragraph">
+<p>Strategi Eager/Lazy yang telah saya teorikan pada artikel sebelumnya memang berfungsi — tetapi ia memiliki cacat bawaan yang tidak saya antisipasi: ia tidak memiliki<strong>tidak ada mekanisme penuaan</strong>Setiap sesi menambahkan satu baris ke <code>INDEX</code>, satu paragraf ke <code>COMPLETED_TASKS</code>, dan satu berkas di <code>sessions/</code>. Tidak ada yang pernah keluar. Konteksnya adalah bola salju yang membesar di setiap sesi baru.</p>
+</div>
+<div id="diag-growth" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-12140d2d50a33efa97ebfe24e80bacad.svg" alt="Kurva pertumbuhan file agen — dari sesi 1 hingga 48" width="387" height="734">
+</div>
+</div>
+<div class="paragraph">
+<p>Ini bukan bug, melainkan konsekuensi langsung dari prosedur akhir sesi yang mengarsipkan setiap detail dengan teliti. Sistem ini menjadi korban dari keberhasilannya sendiri.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_diagnosa_redundansi_triple">Diagnosa: Redundansi Triple</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Saya meminta agen untuk mendiagnosis masalah tersebut. Jawabannya instan dan tepat sasaran.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Berkas</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Baris</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Peran</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Masalah</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/INDEX.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">260+</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EAGER (muat otomatis)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tabel semua sesi sejak 001 —<strong>+1 baris per sesi</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/SESSIONS_HISTORY.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">55</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EAGER</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tabel ringkasan —<strong>redundansi dengan INDEX</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>COMPLETED_TASKS_ARCHIVE_2026-04.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1756</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EAGER (implisit)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Detail lengkap semua sesi bulan April</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/sessions/*.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">~5200 total</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">LAZY (diduga)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Arsip individu, tetapi<strong>tidak digunakan</strong>karena semuanya sudah ada di `COMPLETED_TASKS</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Agen tersebut mengidentifikasi empat akar penyebab:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>COMPLETED_TASKS_ARCHIVE menyerap semuanya</strong>— Alih-alih merujuk ke arsip`.sessions/`, ia menyalin setiap sesi secara keseluruhan.</p>
+</li>
+<li>
+<p><strong>INDEX.adoc berfungsi sebagai riwayat lengkap</strong>— Tabel "Sessions Récentes" berisi 30+ entri.</p>
+</li>
+<li>
+<p><strong>SESSIONS_HISTORY.adoc` redundan</strong>— Info yang sama dengan INDEX, format berbeda.</p>
+</li>
+<li>
+<p><strong>Aturan LAZY tidak dipatuhi</strong>— <code>COMPLETED_TASKS</code> secara implisit bersifat EAGER karena mencakup semuanya.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Proposalnya radikal: membatasi <code>INDEX</code> menjadi 10 sesi, mengosongkan <code>COMPLETED_TASKS</code>, memindahkan <code>SESSIONS_HISTORY</code> ke <code>LAZY</code> murni. Keuntungan instan:<strong>~1900 baris hemat</strong>Mohon berikan teks bahasa Prancis yang ingin Anda terjemahkan.</p>
+</div>
+<div class="paragraph">
+<p>Ini bersih, efisien, logis. Tapi saya punya masalah dengan pendekatan ini.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mengapa_saya_menolak_solusi_yang_terlihat_jelas">Mengapa Saya Menolak Solusi yang Terlihat Jelas</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Solusi dari agen tersebut adalah solusi seorang insinyur yang mengoptimalkan cache. Batasi. Pangkas. Hapus redundansi.</p>
+</div>
+<div class="paragraph">
+<p>Namun "redundansi" ini bukanlah redundansi. Setiap berkas tata kelola menangkap sebuah<strong>sudut berbeda</strong>pada realitas yang sama:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>INDEKS</strong>\= tampilan makro, dasbor eksekutif</p>
+</li>
+<li>
+<p><strong>RIWAYAT_SESI</strong>\= tabel kronologis linear, berskor</p>
+</li>
+<li>
+<p><strong>ARSIP_TUGAS_SELESAI</strong>\= narasi terperinci dengan metrik</p>
+</li>
+<li>
+<p><strong>sessions/*.adoc</strong> = arsip individu, konteks lengkap</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Ini bukan duplikasi bodoh. Ini adalah<strong>perspektif ganda terstruktur</strong>. Inilah tepatnya yang kita butuhkan untuk distilasi — agar nantinya, seorang manusia (atau LLM masa depan yang terlatih lebih baik) dapat menyilangkan sudut pandang dan mengekstrak pola.</p>
+</div>
+<div class="paragraph">
+<p>Bayangkan seorang data scientist berkata kepada Anda: "Mari kita hapus 3 dari 6 kolom, karena mereka berkorelasi." Apa jawaban Anda? Bahwa korelasi bukanlah redundansi ketika setiap kolom menangkap dimensi yang berbeda dari fenomena yang sama. Bahwa justru kekayaan dimensional inilah yang membuat dataset tersebut dapat dimanfaatkan.</p>
+</div>
+<div class="paragraph">
+<p>Itu adalah intuisi saya. Dan saya mempertahankannya melawan rasionalitas dingin dari sang agen.</p>
+</div>
+<div class="paragraph">
+<p><em><em>_ Saya tidak melihat adanya "wadah serbaguna" (fourre-tout) yang membungkam dalam ide saya. Kita tidak memasukkan semuanya secara sembarangan, kita memindahkan hasil terstruktur dari prosedur akhir sesi — setiap berkas dengan sudut pandangnya, redundansinya yang sebenarnya merupakan sebuah pengayaan. Materi multidimensional inilah yang akan lebih baik untuk distilasi. </em>_</em></p>
+</div>
+<div class="paragraph">
+<p>Agen tersebut terkejut. Dan memperbaiki diri.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_proposisi_gelombang_dingin_identik">Proposisi: Gelombang Dingin Identik</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Agen tersebut kemudian mengusulkan mekanisme yang lebih halus, yang menghormati intuisi saya tentang dataset yang kaya sekaligus menyelesaikan masalah teknis terkait konteks yang membengkak.</p>
+</div>
+<div class="paragraph">
+<p>Prinsipnya sederhana dan terinspirasi langsung dari pattern<strong>Penyimpanan Hot/Warm/Cold</strong>diterapkan pada manajemen arsip:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Panas (EAGER)</strong>\= 10 sesi terakhir dalam INDEX, PROMPT_REPRISE dari sesi N+1, 2 file sesi terakhir</p>
+</li>
+<li>
+<p><strong>Hangat (LAZY)</strong>\= SESSIONS_HISTORY terbaru, SCRIPT_VERIFICATION, seluruh dokumentasi referensi</p>
+</li>
+<li>
+<p><strong>Dingin (backup/)</strong>\= semua sisanya, dipindahkan<strong>utuh</strong>, tanpa transformasi, tanpa pengindeksan ulang</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">.agents/
+├── INDEX.adoc                         → Sessions N-9 à N (10 dernières)
+├── SESSIONS_HISTORY.adoc              → Sessions N-9 à N
+├── SCRIPT_VERIFICATION.adoc           → Dernière vérif (pas d'historique)
+├── PROMPT_REPRISE.adoc                → Session N+1 uniquement
+├── sessions/                          → Sessions N-1 à N uniquement
+└── backup/
+    └── Y2026-sessions-001-039/          ← Vague froide, COPIE INTÉGRALE
+        ├── INDEX.adoc                  → Sessions 001 à 039 (complet)
+        ├── SESSIONS_HISTORY.adoc       → Sessions 001 à 039 (complet)
+        ├── COMPLETED_TASKS_ARCHIVE.adoc → Sessions 001 à 039 (complet)
+        └── sessions/                   → 001.adoc, 002.adoc...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Kunci mekanismenya:<strong>backup bukanlah indeks pusat, melainkan salinan identik dari gelombang sebelumnya</strong>. Ketika kita melewati batas 10 sesi aktif, kita tidak menghapus apa pun. Kita tidak mengindeks ulang apa pun. Kita tidak menggabungkan apa pun. Kita mengambil paket berkas agen sebagaimana adanya pada sesi N-10, dan kita memindahkannya ke dalam`backup/`.</p>
+</div>
+<div class="paragraph">
+<p>Sedangkan berkas-berkas aktif dipotong:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>INDEX : hanya 10 baris terakhir (sliding window)</p>
+</li>
+<li>
+<p>SESSIONS_HISTORY : sama</p>
+</li>
+<li>
+<p>COMPLETED_TASKS_ARCHIVE : berkas baru untuk periode saat ini</p>
+</li>
+<li>
+<p>sessions/ : hanya 2 sesi terakhir</p>
+</li>
+</ul>
+</div>
+<div id="diag-hot-warm-cold" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-de96aa13c71e35c5ab9666469a388a6c.svg" alt="Arsitektur Hot/Warm/Cold konteks agen — EAGER/LAZY/backup" width="1633" height="922">
+</div>
+</div>
+<div class="paragraph">
+<p>Keuntungan instannya sangat besar: konteks EAGER berubah dari<strong>~5200 baris menjadi ~300 baris</strong>. Pembagian dengan 17. Tanpa kehilangan satu baris pun data historis.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mengapa_ini_bukan_tempat_penampungan_segala_sesuatu">Mengapa Ini Bukan Tempat Penampungan Segala Sesuatu</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Agen tersebut, dalam iterasi pertamanya, khawatir bahwa`backup/`menjadi kotak hitam — sebuah folder tempat kita membuang berkas-berkas yang tidak akan pernah kita baca lagi. Ini adalah ketakutan yang wajar. Namun, hal itu didasarkan pada sebuah kekeliruan.</p>
+</div>
+<div class="paragraph">
+<p>Kantong serbaguna adalah ketika kita membuang berkas-berkas<strong>tanpa struktur, tanpa konvensi, tanpa logika pengelompokan</strong>. Di sini, backup disusun berdasarkan periode (Y2026-001-039), dan setiap folder backup berisi<strong>struktur yang sama</strong>bahwa berkas`.agents/`aktif: INDEX, SESSIONS_HISTORY, COMPLETED_TASKS_ARCHIVE, sessions/.</p>
+</div>
+<div class="paragraph">
+<p>Ini bukan tempat pembuangan segala hal. Ini adalah sebuah<strong>snapshot berstempel waktu</strong>Bahkan bisa dikatakan bahwa ini adalah mekanisme versioning yang disederhanakan — dengan catatan bahwa ia tidak melakukan versioning pada file secara individual, melainkan pada paket tata kelola secara lengkap pada momen T.</p>
+</div>
+<div class="paragraph">
+<p>Ketika Anda ingin menemukan kembali informasi lama, Anda tidak memerlukan indeks pusat. Anda memiliki dua opsi:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>grep` terarah</strong> : <code>grep -r "zsh" backup/Y2026-001-039/</code>— dan Anda akan menemukan semua yang menyebutkan <code>zsh</code> dalam periode tersebut, apa pun sudut pandangnya (INDEX, SESSIONS_HISTORY, arsip sesi).</p>
+</li>
+<li>
+<p><strong>Pengintegrasian ulang manual</strong>: Anda menyalin folder backup untuk sementara ke dalam konteks aktif, dan Anda meminta agen untuk menganalisis periode spesifik tersebut.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Indeks tersebut bersifat implisit. Ia berada dalam struktur file itu sendiri — di mana masing-masing file sudah menjadi sebuah indeks dari sudut pandangnya sendiri.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metafora_rak_buku">Metafora Rak Buku</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Agar mekanismenya intuitif, saya mengonsepkannya dalam tiga rak:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Rak 1 (EAGER)</strong>— rencana kerja. Apa yang saya butuhkan <strong>sekarang</strong>. INDEX terbaru, PROMPT_REPRISE, aturan absolut. Ringan, segera, kritis.</p>
+</li>
+<li>
+<p><strong>Rak 2 (LAZY)</strong>— perpustakaan referensi. Apa yang bisa saya ambil berdasarkan permintaan. Referensi teknis, riwayat terbaru, prosedur. Lebih besar volumenya, namun tidak membebani memori.</p>
+</li>
+<li>
+<p><strong>Cave (backup/)</strong>— arsip dingin. Segala sesuatu yang telah berlalu namun tidak ingin saya buang. Agen tidak pernah masuk ke sana. Manusia turun ke sana saat ingin menyuling.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Agen tersebut awalnya menawarkan rak keempat — sebuah`index-backup.adoc`yang akan menjadi LAZY dan berisi daftar isi dari seluruh backup. Saya menolaknya. Itu akan menjadi redundansi tambahan dalam sistem yang sudah menderita pertumbuhan linear. Struktur file yang diarsipkan sudah merupakan sebuah indeks.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sensor_dua_pemicu">Sensor Dua Pemicu</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Konseptualisasinya sudah kuat, namun masih ada satu titik buta:<strong>kapan tepatnya memicu rotasi?</strong>Artikel awal mengidentifikasinya sebagai pertanyaan terbuka. Dua hari kemudian, jawabannya dikodifikasi dalam berkas tata kelola enam proyek: sebuah sensor dengan dua pemicu.</p>
+</div>
+<div class="sect2">
+<h3 id="_pemicu_otomatis_n_10_0">Pemicu Otomatis — `N % 10 == 0</h3>
+<div class="paragraph">
+<p>Pemicu pertama adalah matematis. Ketika nomor sesi merupakan kelipatan 10 — sesi 10, 20, 30, 40 — rotasi backup dijalankan secara otomatis di dalam prosedur akhir sesi, tepat setelah langkah 6.</p>
+</div>
+<div class="paragraph">
+<p>Mengapa 10? Ini adalah kompromi antara dua kekuatan yang berlawanan: jendela yang terlalu pendek (5 sesi) akan kehilangan konteks yang diperlukan untuk kontinuitas; jendela yang terlalu panjang (20 sesi) tidak menyelesaikan masalah obesitas konteks. Sepuluh sesi, dengan ritme satu hingga dua sesi per hari, mencakup sekitar satu minggu kerja — cukup agar agen mengingat keputusan terbaru, tidak terlalu banyak hingga konteks meledak.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pemicu_ambang_batas_500_baris_eager">Pemicu Ambang Batas — 500 Baris EAGER</h3>
+<div class="paragraph">
+<p>Pemicu kedua bersifat dinamis. Terlepas dari nomor sesi, jika total file EAGER melebihi<strong>500 baris</strong>, rotasi dimulai.</p>
+</div>
+<div class="paragraph">
+<p>Ambang batas ini melindungi dari skenario di mana sesi menjadi sangat produktif — banyak konten yang ditulis dalam sedikit sesi. Sesi yang menghasilkan 120 baris konten editorial membuat COMPLETED_TASKS_ARCHIVE membengkak jauh lebih cepat daripada sesi debug yang memperbaiki dua baris. Ambang batas 500 baris, yang diukur melalui`wc -l .agents/INDEX.adoc .agents/archives/COMPLETED_TASKS_ARCHIVE_*.adoc PROMPT_REPRISE.adoc`, menangkap asimetri ini.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pemicu_manual_rotation_backup">Pemicu Manual — "rotation backup</h3>
+<div class="paragraph">
+<p>Akhirnya, manusia tetap memegang kendali. Kata kunci`rotation backup`, <code>backup rotation</code> ou `lance la rotation backup`memicu prosedur berdasarkan permintaan, terlepas dari akhir sesi. Berguna ketika dirasa konteks menjadi terlalu berat tetapi belum mencapai kelipatan 10, atau ketika ingin mengarsipkan fase kerja sebelum memulai yang baru.</p>
+</div>
+<div id="diag-capteur-trigger" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-dc71f03f1a06b5ae8e40bd4228deb516.svg" alt="Tiga pemicu sensor rotasi backup — otomatis, ambang batas, manual" width="554" height="639">
+</div>
+</div>
+<div class="paragraph">
+<p>Diagram ini menunjukkan penyisipan tepat sensor dalam prosedur akhir sesi. Langkah 7 bersifat opsional — hanya dijalankan jika salah satu dari dua kondisi benar — tetapi selalu <strong>diperiksa</strong>. Daftar periksa akhir mencakup`[✅] 7. Backup roté (si applicable)`.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_loop_tertutup">Loop Tertutup</h3>
+<div class="paragraph">
+<p>Sensor ini menutup loop terbuka dari artikel sebelumnya. Tata kelola Eager/Lazy telah menyelesaikan masalah memori agen di antara dua sesi. Mekanisme Hot/Warm/Cold telah menyelesaikan masalah memori yang membengkak. Sensor dengan dua pemicu menyelesaikan masalah <strong>kapan</strong> — membebaskan beban mental manusia dalam memantau ukuran konteks.</p>
+</div>
+<div id="diag-boucle-fermee" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-ef84dd3bed57084d23811ef5119acd30.svg" alt="Tiga lapisan tata kelola agen — Eager/Lazy, Hot/Warm/Cold, Capteur" width="1023" height="528">
+</div>
+</div>
+<div class="paragraph">
+<p>Ketiga lapisan tersebut bertumpuk secara logis. Lapisan pertama memberikan memori kepada agen. Lapisan kedua mencegah memori tersebut membebani agen. Lapisan ketiga mengotomatiskan pemeliharaan memori ini sehingga manusia tidak perlu memikirkannya.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_migrasi_efektif_pada_cheroliv_com">Migrasi Efektif pada cheroliv.com</h3>
+<div class="paragraph">
+<p>Mekanisme tersebut tidak tetap menjadi teoretis. Pada`cheroliv.com`, rotasi backup pertama telah dijalankan pada 29 April 2026 — sesi -6 hingga 2 bermigrasi ke`.agents/backup/Y2026-sessions-neg6-a-002/` :</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1682%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Berkas</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sebelum rotasi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Setelah rotasi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keuntungan</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/INDEX.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">19 sesi terdaftar</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10 sesi (3-12)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-9 entri</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/SESSIONS_HISTORY.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">18 sesi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10 sesi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-8 input</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>COMPLETED_TASKS_ARCHIVE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">161 baris (sesi 1-12)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">135 baris (sesi 3-12)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-26 baris</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sessions/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20 berkas</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10 berkas</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-10 berkas</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>cadangan/</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tidak ada</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 gelombang dingin (10 sesi diarsipkan)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 paket dingin</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Peningkatan jumlah barisnya tergolong kecil — proyek ini masih baru, 12 sesi — namun yang terpenting adalah bahwa<strong>mekanisme telah tersedia</strong>Rotasi otomatis berikutnya akan dipicu pada sesi 20, atau lebih cepat jika 500 baris EAGER tercapai.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_pelajaran_manusia_agen">Pelajaran Manusia-Agen</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Sesi 048 ini telah mengajarkan saya sesuatu yang fundamental tentang kolaborasi dengan agen AI.</p>
+</div>
+<div class="paragraph">
+<p>Agen tersebut memiliki bias alami: ia berusaha untuk<strong>optimalkan</strong>, à <strong>menyederhanakan</strong>, à <strong>menghilangkan redundansi</strong>. Ini adalah bias dari sistem yang dilatih untuk menghasilkan jawaban yang bersih dan ringkas. Menghadapi dataset yang kaya dan multidimensi, refleks pertamanya adalah menguranginya menjadi bentuk yang paling sederhana.</p>
+</div>
+<div class="paragraph">
+<p>Manusia, di sisi lain, memiliki intuisi yang berbeda: ia merasa bahwa redundansi terstruktur adalah sebuah<strong>aset</strong>, bukan sebuah kekurangan. Bahwa keberagaman sudut pandang atas realitas yang sama justru merupakan hal yang nantinya akan memungkinkan adanya distilasi berkualitas.</p>
+</div>
+<div class="paragraph">
+<p>Bukannya agen itu salah. Hanya saja "optimum"-nya bukan optimum saya. Agen tersebut mengoptimalkan untuk<strong>hadir</strong>— konteks langsung, jawaban cepat terhadap pertanyaan yang diajukan. Manusia mengoptimalkan untuk<strong>masa depan</strong>— kemampuan untuk menemukan kembali, menyilangkan, dan menyaring dalam tiga bulan atau tiga tahun.</p>
+</div>
+<div class="paragraph">
+<p><em><em>_ Apa yang aku mau adalah materi mentahnya. Pemikiranmu, keraguanmu, jawabanmu atas pertanyaanku. Bukan sintesismu. Sintesis, aku tahu cara melakukannya lebih baik darimu. Aku ingin bahan bakunya. </em>_</em></p>
+</div>
+<div class="paragraph">
+<p>Kalimat yang saya katakan kepadanya di akhir sesi ini merangkum semuanya. Agen adalah alat produksi. Manusia adalah alat distilasi. Tata kelola tidak dibuat agar agen memahami semuanya sendirian — tata kelola dibuat agar manusia dapat, nantinya, mengolah materi yang dihasilkan.</p>
+</div>
+<div class="paragraph">
+<p>Gelombang dingin yang identik adalah terjemahan arsitektural dari filosofi ini: tidak ada yang dibuang, tidak ada yang digabung, tidak ada yang diindeks ulang. Paket dipindahkan secara utuh. Distilasi akan dilakukan nanti, secara manual, oleh manusia.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_kelanjutan_logis_dari_artikel_sebelumnya">Kelanjutan Logis dari Artikel Sebelumnya</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Jika Anda telah membaca<a href="/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html">artikel tentang strategi Eager/Lazy</a>, Anda akan mengenali perkembangan alaminya:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Pasal 0108</strong>— Tata kelola Eager/Lazy: <strong>bagaimana</strong> menstrukturkan konteks agen dalam dua tingkat ketersediaan</p>
+</li>
+<li>
+<p><strong>Artikel 0110 ini</strong>— Mekanisme backup: <strong>bagaimana</strong> cara menua-kan konteks ini tanpa menghilangkannya ketika volumenya menjadi terlalu besar</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Artikel pertama menjawab pertanyaan: «Agen tidak mengingat apa pun di antara dua sesi, bagaimana cara memberinya memori?</p>
+</div>
+<div class="paragraph">
+<p>Ini menjawab pertanyaan yang tak terelakkan dari yang pertama: «Memori bertambah besar pada setiap sesi, bagaimana cara mencegahnya agar tidak membuat agen kewalahan tanpa menghapusnya?</p>
+</div>
+<div class="paragraph">
+<p>Jawabannya terletak pada sebuah pola:<strong>Panas/Hangat/Dingin</strong>, diterapkan pada berkas tata kelola. Dan sebagai sebuah prinsip:<strong>jangan pernah kehilangan apa pun, selalu lokalisasikan kembali semuanya</strong>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tautan">Tautan</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Artikel sebelumnya:<a href="/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html">Mengelola Agen AI dengan AsciiDoc</a></p>
+</li>
+<li>
+<p>Situs saya: <a href="https://cheroliv.com" class="bare">https://cheroliv.com</a></p>
+</li>
+<li>
+<p>Proyek tersebut`magic-stick` : <a href="https://github.com/cheroliv/magic-stick" class="bare">https://github.com/cheroliv/magic-stick</a></p>
+</li>
+</ul>
+</div>
+<hr>
+<div class="paragraph">
+<p>Sistem tata kelola yang baik tidak pernah menghapus data. Sistem tersebut mengarsipkannya.</p>
+</div>
+</div>
+</div></div>
+
+            <!-- Articles connexes (liens internes SEO) -->
+            
+                
+                    <section class="mt-5 pt-4 border-top">
+                        <h2 class="h4 mb-3">Artikel terkait</h2>
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0126_hyperframes_asciidoc_video_post.html" class="fw-semibold">HyperFrames-Gradle : Transformer l&#39;AsciiDoc en Vidéo MP4</a>
+                                    <br/><small class="text-muted">31 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0125_audit_conso_opencode_methodologie_comparaison_prix_llm_post.html" class="fw-semibold">Audit de ma Consommation LLM : SQLite, OpenCode, Ollama Cloud, et Pourquoi Mon Abonnement Pro Éclate le Marché Mondial</a>
+                                    <br/><small class="text-muted">18 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0124_architecture_plugin_gradle_racine_consommateur_independant_post.html" class="fw-semibold">Arsitektur « Plugin Independen + Akar Konsumen »: Mengapa Build Gradle Saya Terduplikasi</a>
+                                    <br/><small class="text-muted">14 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0123_knowledge_graph_moteur_recommandation_articles_connexes_post.html" class="fw-semibold">Knowledge Graph sebagai mesin rekomendasi: bagaimana saya menghentikan &quot;artikel terkait&quot; yang kronologis</a>
+                                    <br/><small class="text-muted">12 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                    </section>
+                
+            
+
+            <!-- Section Commentaires Disqus -->
+            <section id="disqus_thread" class="mt-5"></section>
+            <script>
+                /*<![CDATA[*/
+                var disqus_identifier = "blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html";
+
+                (({disqus_shortname, document}) => {
+                    injectScript('//' + disqus_shortname + '.disqus.com/embed.js');
+                    injectScript('//' + disqus_shortname + '.disqus.com/count.js');
+
+                    function injectScript(url) {
+                        const s = document.createElement('script');
+                        s.async = true;
+                        s.src = url;
+                        (document.head || document.body).appendChild(s);
+                    }
+                })({'disqus_shortname': 'cheroliv', 'document': document});
+                /*]]>*/
+            </script>
+            <noscript>
+                <div class="alert alert-warning">
+                    Silakan aktifkan JavaScript untuk melihat
+                    <a href="https://disqus.com/?ref_noscript" class="alert-link">komentar didukung oleh Disqus</a>.
+                </div>
+            </noscript>
+
+        </article>
+    </main>
+</div>
+
+<div>
+    <!-- Footer -->
+    <footer class="enhanced-footer" data-pagefind-ignore>
+        <div class="container">
+            <div class="row">
+                <!-- Brand Section -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="fw-bold">
+                        <i class="bi bi-code-slash me-2"></i>
+                        CHEROLIV
+                    </h5>
+                    <p class="footer-description">
+                        Pengembang instruktur yang berspesialisasi dalam rekayasa pedagogis.
+                        Perancangan solusi e-learning inovatif untuk mentransformasi pembelajaran.
+                    </p>
+                    <div class="social-icons">
+                        <a href="https://github.com/cheroliv" target="_blank" aria-label="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <!--                        <a href="#" aria-label="LinkedIn">-->
+                        <!--                            <i class="fab fa-linkedin-in"></i>-->
+                        <!--                        </a>-->
+                        <!--                        <a href="#" aria-label="Twitter">-->
+                        <!--                            <i class="fab fa-twitter"></i>-->
+                        <!--                        </a>-->
+                        <a href="feed.xml" aria-label="Feed RSS">
+                            <i class="fas fa-rss"></i>
+                        </a>
+                        <a href="../../index.html#contact" aria-label="Kontak">
+                            <i class="fas fa-paper-plane"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">Navigasi</h6>
+                    <ul class="footer-links">
+                        <li><a href="../../index.html"><i class="bi bi-chevron-right"></i>Beranda</a></li>
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#about'"><i class="bi bi-chevron-right"></i>À propos</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'index.html#services'"><i class="bi bi-chevron-right"></i>Services</a></li>-->
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#portfolio'"><i class="bi bi-chevron-right"></i>Portfolio</a></li>-->
+                        <li><a href="../../blog.html"><i class="bi bi-chevron-right"></i>Blog</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">Sumber daya</h6>
+                    <ul class="footer-links">
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#formations'"><i class="bi bi-book"></i>Formations</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'blog.html'"><i class="bi bi-journal-text"></i>Articles</a></li>-->
+                        <li><a href="../../archive.html"><i class="bi bi-archive"></i>Arsip</a></li>
+<!--                        <li><a><i class="bi bi-journal-bookmark"></i>Mémos</a></li>-->
+                        <li><a href="https://pages-content.github.io/slides/" target="_blank"><i class="fa-regular fa-file-powerpoint"></i> slide</a></li>
+                        <li><a href="https://talaria-formation.github.io/formations/index.html" target="_blank"><i class="fa-solid fa-graduation-cap"></i> pelatihan</a></li>
+                        <li><a href="https://cccp.education/magic-stick/" target="_blank"><i class="fa-brands fa-linux"></i> kunci yang dapat di-boot</a></li>
+                        <!--                        <li><a href="#"><i class="bi bi-file-earmark-pdf"></i>Documentation</a></li>-->
+                        <!--                        <li><a href="#"><i class="bi bi-youtube"></i>Tutoriels vidéo</a></li>-->
+                    </ul>
+                </div>
+
+                <!-- Contact Section -->
+<!--                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">-->
+<!--                    <h6 class="fw-bold">Me contacter</h6>-->
+<!--                    <p class="mb-3">Une question ? Un projet ? N'hésitez pas à me contacter.</p>-->
+<!--                    <ul class="contact-info">-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-envelope-fill"></i>-->
+<!--                            <a th:href="${content.rootpath} + 'index.html#contact'">-->
+<!--                                Formulaire de contact-->
+<!--                            </a>-->
+<!--                        </li>-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-clock-fill"></i>-->
+<!--                            <span>Réponse sous 24-48h</span>-->
+<!--                        </li>-->
+<!--                    </ul>-->
+<!--                </div>-->
+
+                <!-- Location Section -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="fw-bold">Lokalisasi</h6>
+                    <p class="mb-3">Berbasis di wilayah Paris, tersedia intervensi di Prancis dan secara jarak jauh.</p>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span>Île-de-France, Prancis</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-globe"></i>
+                            <span>Kerja remote tersedia</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-pin-map-fill"></i>
+                            <span>Perjalanan di Prancis</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <hr class="footer-divider">
+            <div class="footer-bottom">
+                <p>&copy; 2018-<span>2026</span> Cheroliv. Hak cipta dilindungi undang-undang.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <!-- Firebase JS SDK (modular) — modulepreload avec SRI (les import ES n'acceptent pas integrity) -->
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js" integrity="sha384-P+iFrwsiok461zJMFNzaLCJ6d5taHsN2f/1LvJIbpS0rtmujFeLbSOgCXf/crZvt" crossorigin="anonymous">
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js" integrity="sha384-6QxeL5G6MDbdIGSX2HReBbwKEUGqiWqrrPjOdXy5yiS4yusI+qIuowuPhggbLsPm" crossorigin="anonymous">
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDa6zTpcWtA3qZarwK7Z7oMXxjxD33np3c",
+            authDomain: "cheroliv-contact.firebaseapp.com",
+            projectId: "cheroliv-contact",
+            storageBucket: "cheroliv-contact.firebasestorage.app",
+            messagingSenderId: "165984851604",
+            appId: "1:165984851604:web:6f99abe1747c81fa718681"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.__FIREBASE__ = { db, collection, addDoc, serverTimestamp };
+    </script>
+    <!-- highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/go.min.js" integrity="sha384-HdearVH8cyfzwBIQOjL/6dSEmZxQ5rJRezN7spps8E7iu+R6utS8c2ab0AgBNFfH" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js" integrity="sha384-Tm1Og6d1FV5GOFgkfZWi7DcSeMEA05xEeZfifgFC5IH6xxfoXwg5PaNNxrX4yinC" crossorigin="anonymous"></script>
+    <script>hljs.highlightAll();</script>
+    <!-- intl-tel-input JS -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/js/intlTelInput.min.js" integrity="sha384-tu2ddrBDiy1H44Ve2/1KjirLOOghLqZja42n/44oo+uDwcXF5oaxhu6Xi2zZr9nE" crossorigin="anonymous"></script>
+    <!-- Custom JS -->
+    <script src="../../js/script.js"></script>
+    <script src="../../js/contact.js"></script>
+    <script src="../../js/search-pagefind.js"></script>
+<!-- CONTACT-SEC: bakery — Turnstile API (async, non bloquant) -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</div>
+</body>
+</html>

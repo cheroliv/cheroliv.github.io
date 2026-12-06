@@ -1,0 +1,1257 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sliding Window과 Vague Froide: 에이전트 컨텍스트가 폭발하여 손실 없이 아카이브해야 할 때 — Cheroliv</title>
+
+    
+        <link rel="canonical" href="https://cheroliv.com/ko/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+
+        <!-- che-i18n:hreflang:start -->
+        
+            <link rel="alternate" hreflang="fr" href="https://cheroliv.com/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="en" href="https://cheroliv.com/en/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="zh" href="https://cheroliv.com/zh/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="hi" href="https://cheroliv.com/hi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="es" href="https://cheroliv.com/es/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ar" href="https://cheroliv.com/ar/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="bn" href="https://cheroliv.com/bn/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="pt" href="https://cheroliv.com/pt/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ru" href="https://cheroliv.com/ru/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ur" href="https://cheroliv.com/ur/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="it" href="https://cheroliv.com/it/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="nl" href="https://cheroliv.com/nl/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="de" href="https://cheroliv.com/de/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="el" href="https://cheroliv.com/el/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="tr" href="https://cheroliv.com/tr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="vi" href="https://cheroliv.com/vi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="th" href="https://cheroliv.com/th/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="id" href="https://cheroliv.com/id/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ko" href="https://cheroliv.com/ko/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ja" href="https://cheroliv.com/ja/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="sr" href="https://cheroliv.com/sr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="fa" href="https://cheroliv.com/fa/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="x-default" href="https://cheroliv.com/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+        
+        <!-- che-i18n:hreflang:end -->
+
+        <!-- Open Graph -->
+        <meta property="og:site_name" content="Cheroliv"/>
+        <meta property="og:title" content="Sliding Window과 Vague Froide: 에이전트 컨텍스트가 폭발하여 손실 없이 아카이브해야 할 때 — Cheroliv"/>
+        <meta property="og:description" content="몇 달간의 Opencode 세션 끝에 거버넌스 파일들이 폭증했습니다. 5200줄이 자동으로 로드되었습니다. 저는 아무것도 놓치지 않으면서 가벼운 활성 컨텍스트를 유지하기 위해 슬라이딩 윈도우와 &quot;vague froide identique&quot; 메커니즘을 구상하고 있습니다."/>
+        <meta property="og:type" content="article"/>
+        <meta property="og:url" content="https://cheroliv.com/ko/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+        <meta property="og:locale" content="ko_KR"/>
+        <meta property="og:image" content="https://cheroliv.com/og-images/fr/blog/2026/0110_mecanisme_backup_contexte_agent_post.png"/>
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary"/>
+        <meta name="twitter:title" content="Sliding Window과 Vague Froide: 에이전트 컨텍스트가 폭발하여 손실 없이 아카이브해야 할 때 — Cheroliv"/>
+        <meta name="twitter:description" content="몇 달간의 Opencode 세션 끝에 거버넌스 파일들이 폭증했습니다. 5200줄이 자동으로 로드되었습니다. 저는 아무것도 놓치지 않으면서 가벼운 활성 컨텍스트를 유지하기 위해 슬라이딩 윈도우와 &quot;vague froide identique&quot; 메커니즘을 구상하고 있습니다."/>
+        <meta name="twitter:image" content="https://cheroliv.com/og-images/fr/blog/2026/0110_mecanisme_backup_contexte_agent_post.png"/>
+        <meta name="description" content="몇 달간의 Opencode 세션 끝에 거버넌스 파일들이 폭증했습니다. 5200줄이 자동으로 로드되었습니다. 저는 아무것도 놓치지 않으면서 가벼운 활성 컨텍스트를 유지하기 위해 슬라이딩 윈도우와 &quot;vague froide identique&quot; 메커니즘을 구상하고 있습니다."/>
+    
+
+    <!-- RSS feed autodiscovery -->
+    <link rel="alternate" type="application/rss+xml" title="Cheroliv — RSS 피드" href="https://cheroliv.com/feed.xml"/>
+
+    <script>
+        // IIFE to avoid polluting global scope
+        (function() {
+          try {
+            const theme = localStorage.getItem('preferred-theme');
+            if (theme) {
+              document.documentElement.setAttribute('data-bs-theme', theme);
+            }
+          } catch (e) {
+            // Reading from localStorage can fail in private browsing mode on some browsers
+            console.warn('Could not set theme from localStorage', e);
+          }
+        })();
+    </script>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet" integrity="sha384-Bk5cbLkZQ5raZ0+H2/+VbfYx3WpvxvQK4zqXZr7sYODuaX7bKXoSOnipQxkaS8sv" crossorigin="anonymous" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- intl-tel-input CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/css/intlTelInput.css" integrity="sha384-huckmaRY7yjByQizNg4/mcNFFWSCC1CCl6aFYN9cGKc7zuKh7+XNuoSpLwyEgCmk" crossorigin="anonymous">
+
+    <!-- highlight.js: theme will be managed dynamically by script.js -->
+    <link id="highlight-js-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/default.min.css" integrity="sha384-4Y0nObtF3CbKnh+lpzmAVdAMtQXl+ganWiiv73RcGVdRdfVIya8Cao1C8ZsVRRDz" crossorigin="anonymous">
+
+    <!-- Custom CSS -->
+    <link href="../../css/styles.css?v=20261109-2" rel="stylesheet" />
+
+    <link href="../../css/asciidoctor.css" rel="stylesheet"/>
+
+
+
+    <!-- Favicon -->
+    <link rel="shortcut icon"
+          href="../../img/cheroliv_logo_icon.png"/>
+
+
+
+    <!-- Meta tags pour SEO -->
+    <meta name="author" content="Cheroliv"/>
+
+    <!-- Duplicate content mitigation: pilot-batch mirrors the main blog -->
+    
+
+    <!-- Structured data: WebSite + Person -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://cheroliv.com/#website",
+          "url": "https://cheroliv.com/",
+          "name": "Cheroliv - 개발자 강사 | 교육 공학",
+          "inLanguage": "ko",
+          "publisher": { "@id": "https://cheroliv.com/#person" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://cheroliv.com/#person",
+          "name": "Cheroliv",
+          "url": "https://cheroliv.com/",
+          "jobTitle": "개발자 강사 | 교육 공학",
+          "sameAs": [ "https://github.com/cheroliv" ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+<div class="main-content-wrapper">
+    <div>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top" data-pagefind-ignore>
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="../../index.html#home">
+                <i class="bi bi-code-slash me-2"></i>
+                Cheroliv
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="탐색 전환">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-start">
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#home' : content.rootpath + 'index.html#home'}">홈</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#about' : content.rootpath + 'index.html#about'}">À propos</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#services' : content.rootpath + 'index.html#services'}">Services</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#expertises' : content.rootpath + 'index.html#expertise'}">전문 분야</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#formations' : content.rootpath + 'index.html#formations'}">Formations</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#portfolio' : content.rootpath + 'index.html#portfolio'}">Portfolio</a>-->
+<!--                    </li>-->
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../blog.html">블로그</a>
+                    </li>
+<!--                    <li class="nav-item dropdown">-->
+<!--                        <a class="nav-link dropdown-toggle"-->
+<!--                           href="#"-->
+<!--                           id="memosDropdown"-->
+<!--                           role="button"-->
+<!--                           data-bs-toggle="dropdown"-->
+<!--                           aria-expanded="false">-->
+<!--                            <i class="fa-duotone fa-memo"></i> Memos-->
+<!--                        </a>-->
+<!--                        <ul class="dropdown-menu" aria-labelledby="memosDropdown">-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0052_memo_jvm_post.html'}"><i class="fa-brands fa-java"></i> jvm</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0053_memo_kotlin_post.html'}"><i class="fa-brands fa-korvue"></i> kotlin</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0047_memo_gradle_post.html'}"><i class="fa-solid fa-industry"></i> gradle</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0060_memo_js_post.html'}"><i class="fa-brands fa-square-js"></i> javascript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0063_memo_ts_post.html'}"><i class="fa-brands fa-square-js"></i> typescript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0062_memo_css_post.html'}"><i class="fa-brands fa-css3-alt"></i> css</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0061_memo_html_post.html'}"><i class="fa-brands fa-html5"></i> html</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0066_memo_python_post.html'}"><i class="fa-brands fa-python"></i> python</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0021_memo_git_post.html'}"><i class="fa-brands fa-git-alt"></i> git</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2021/0030_memo_linux_post.html'}"><i class="fa-brands fa-linux"></i> linux</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0054_memo_cadrage_post.html'}"><i class="fa-solid fa-arrows-split-up-and-left"></i> cadrage</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0031_memo_design_system_post.html'}"><i class="fa-solid fa-pencil"></i> design system</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0016_asciidoc_markdown_memo_post.html'}"><i class="fa-brands fa-markdown"></i> asciidoc/markdown</a></li>-->
+<!--                        </ul>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#contact' : content.rootpath + 'index.html#contact'}">Contact</a>-->
+<!--                    </li>-->
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../index.html#contact">연락처</a>
+                    </li>
+                </ul>
+                <!-- Theme Switcher moved outside the ul for simpler flexbox calculation -->
+                <div class="nav-item dropdown theme-switcher-container ms-lg-3">
+                    <button class="btn btn-outline-secondary dropdown-toggle theme-dropdown-btn"
+                            type="button"
+                            id="themeDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="인터페이스 테마 선택">
+                        <i class="bi bi-sun"></i>
+                        <span id="current-theme" class="visually-hidden">명확함</span>
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="themeDropdown">
+                        <li><button class="dropdown-item theme-option"
+                                    type="button"
+                                    data-theme="light">
+                            <i class="bi bi-sun me-2"></i>밝게
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="dark">
+                            <i class="bi bi-moon me-2"></i>어둡게
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="high-contrast">
+                            <i class="bi bi-circle-half me-2"></i>고대비
+                        </button></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:start -->
+                <div class="nav-item dropdown lang-switcher-container ms-lg-2">
+                    <button class="btn btn-outline-secondary dropdown-toggle lang-dropdown-btn"
+                            type="button"
+                            id="langDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="언어 선택">
+                        <span class="me-1">🇰🇷</span>
+                        <span class="ms-1">KO</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
+                        <li><a class="dropdown-item lang-option" href="../../../en/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="en">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇧</span>English
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../zh/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="zh">
+                            <span class="lang-flag me-2" aria-hidden="true">🇨🇳</span>中文
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../hi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="hi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇳</span>हिन्दी
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../es/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="es">
+                            <span class="lang-flag me-2" aria-hidden="true">🇪🇸</span>Español
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="fr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇫🇷</span>Français
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ar/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ar">
+                            <span class="lang-flag me-2" aria-hidden="true">🇸🇦</span>العربية
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../bn/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="bn">
+                            <span class="lang-flag me-2" aria-hidden="true">🇧🇩</span>বাংলা
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../pt/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="pt">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇹</span>Português
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ru/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ru">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇺</span>Русский
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ur/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ur">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇰</span>اردو
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../it/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="it">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇹</span>Italiano
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../nl/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="nl">
+                            <span class="lang-flag me-2" aria-hidden="true">🇳🇱</span>Nederlands
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../de/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="de">
+                            <span class="lang-flag me-2" aria-hidden="true">🇩🇪</span>Deutsch
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../el/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="el">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇷</span>Ελληνικά
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../tr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="tr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇷</span>Türkçe
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../vi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="vi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇻🇳</span>Tiếng Việt
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../th/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="th">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇭</span>ไทย
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../id/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="id">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇩</span>Bahasa Indonesia
+                        </a></li>
+                        <li><a class="dropdown-item lang-option active" href="0110_mecanisme_backup_contexte_agent_post.html" data-lang="ko">
+                            <span class="lang-flag me-2" aria-hidden="true">🇰🇷</span>한국어
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ja/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ja">
+                            <span class="lang-flag me-2" aria-hidden="true">🇯🇵</span>日本語
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../sr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="sr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇸</span>Srpski
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../fa/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="fa">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇷</span>فارسی
+                        </a></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:end -->
+            </div>
+        </div>
+    </nav>
+</div>
+    <main class="container main-content-padding" id="main-content">
+        <article>
+            <script type="application/ld+json">
+                {
+                  "@context": "https://schema.org",
+                  "@graph": [
+                    {
+                      "@type": "Article",
+                      "mainEntityOfPage": { "@type": "WebPage", "@id": "https:\/\/cheroliv.com\/blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html"},
+                      "headline": "Sliding Window\uACFC Vague Froide: \uC5D0\uC774\uC804\uD2B8 \uCEE8\uD14D\uC2A4\uD2B8\uAC00 \uD3ED\uBC1C\uD558\uC5EC \uC190\uC2E4 \uC5C6\uC774 \uC544\uCE74\uC774\uBE0C\uD574\uC57C \uD560 \uB54C",
+                      "description": "\uC81C \uC5D0\uC774\uC804\uD2B8 \uAC70\uBC84\uB10C\uC2A4 \uC804\uB7B5\uC758 \uD6C4\uC18D \uB0B4\uC6A9\uC785\uB2C8\uB2E4. 150\uAC1C \uC774\uC0C1\uC758 \uC138\uC158\uC73C\uB85C \uC778\uD574 \uCEE8\uD14D\uC2A4\uD2B8\uAC00 \uD3ED\uBC1C\uD560 \uB54C, \uB370\uC774\uD130\uC14B\uC744 \uD6FC\uC190\uD558\uAC70\uB098 \uC190\uC2E4 \uC5C6\uC774 `Hot\/Warm\/Cold Storage` \uD328\uD134\uC744 \uAE30\uBC18\uC73C\uB85C \uD55C \uBC31\uC5C5 \uBA54\uCEE4\uB2C8\uC998\uC744 \uAD6C\uC0C1\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4.",
+                      "datePublished": "2026-04-26",
+                      "dateModified": "2026-04-26",
+                      "author": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv", "url": "https://cheroliv.com/" },
+                      "publisher": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv" },
+                      "url": "https:\/\/cheroliv.com\/blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html",
+                      "inLanguage": "ko"
+                    },
+                    {
+                      "@type": "BreadcrumbList",
+                      "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "홈", "item": "https:\/\/cheroliv.com\/"},
+                        { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https:\/\/cheroliv.com\/blog.html"},
+                        { "@type": "ListItem", "position": 3, "name": "Sliding Window\uACFC Vague Froide: \uC5D0\uC774\uC804\uD2B8 \uCEE8\uD14D\uC2A4\uD2B8\uAC00 \uD3ED\uBC1C\uD558\uC5EC \uC190\uC2E4 \uC5C6\uC774 \uC544\uCE74\uC774\uBE0C\uD574\uC57C \uD560 \uB54C", "item": "https:\/\/cheroliv.com\/blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html"}
+                      ]
+                    }
+                  ]
+                }
+            </script>
+            <header class="page-header mb-4">
+                <h1 class="h2">Sliding Window과 Vague Froide: 에이전트 컨텍스트가 폭발하여 손실 없이 아카이브해야 할 때</h1>
+                <p class="lead">
+                    <em>게시: 26 April 2026</em>
+                    
+                </p>
+            </header>
+
+            <div class="content" data-pagefind-body><div class="sect1">
+<h2 id="_요약">요약</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>단일 프로젝트에서 48번의 세션과 총 150회 이상의 세션을 거치자, 제가 정성껏 구축한 Eager/Lazy 거버넌스 시스템이 한계에 부딪히기 시작했습니다. 가벼워야 할 에이전트 파일들은 누적 5,200줄에 달했습니다. 자동 로드되는 컨텍스트는 제가 제어할 수 있는 속도보다 더 빠르게 늘어났습니다. 이 글에서는 아무것도 잃지 않으면서도 가벼운 활성 컨텍스트를 유지하기 위해, 슬라이딩 윈도우(sliding window)와 동일한 콜드 웨이브(vague froide) 사이의 백업 메커니즘을 어떻게 개념화했는지 설명합니다.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_신호_5200_라인">신호: 5200 라인</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>저는 <code>048</code> 세션을 진행 중입니다`magic-stick`, 나의 리눅스 라이브 ISO 빌드 프로젝트입니다. Opencode가 나를 지켜보고 있습니다. 언제나 그렇듯, 세션 시작 시 내 Eager 파일들을 자동으로 로드했습니다 —<code>AGENT.adoc</code>, <code>PROMPT_REPRISE.adoc</code>, <code>.agents/INDEX.adoc</code>. 이상 없음.</p>
+</div>
+<div class="paragraph">
+<p>하지만 무언가 잘못되었습니다. 응답 속도가 느려졌습니다. 추론이 더 희박해졌습니다. 에이전트는 불과 메시지 두 개 전에 눈앞에 있었던 세부 사항들을 잊어버립니다.</p>
+</div>
+<div class="paragraph">
+<p>터미널을 열고 다음과 같이 입력합니다:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">wc -l .agents/INDEX.adoc .agents/SESSIONS_HISTORY.adoc \
+  .agents/archives/COMPLETED_TASKS_ARCHIVE_2026-04.adoc</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>INDEX에 260행, SESSIONS_HISTORY에 55행입니다.<strong>COMPLETED_TASKS_ARCHIVE에 대한 1756</strong>전문 번역가입니다. 프랑스어에서 한국어로 번역합니다. 모든 백틱 코드 스팬(<code>&#8230;&#8203;</code>)을 수정 없이 그대로 유지하십시오. 내용, 공백, 위치를 절대 변경하지 마십시오. 이 텍스트는 더 큰 문장의 일부일 수 있으므로, 추가 문맥을 요청하지 말고 해당 부분만 번역하십시오. 번역된 텍스트만 출력하십시오. 설명, 해설, 서론, 대안, 옵션은 모두 제외하십시오.</p>
+</div>
+<div class="paragraph">
+<p>폴더`sessions/`약 3200행이 더 추가되었습니다. 총합:<strong>5200행</strong>에이전트의 임시 뇌에 어떤 방식으로든 로드되는 컨텍스트입니다.</p>
+</div>
+<div class="paragraph">
+<p>이전 글에서 이론화했던 Eager/Lazy 전략은 작동합니다. 하지만 제가 예상하지 못했던 태생적인 결함이 하나 있는데, 그것은 바로<strong>노화 메커니즘 없음</strong>. 각 세션은 INDEX에 한 줄을, COMPLETED_TASKS에 한 단락을, sessions/에 파일 하나를 추가합니다. 그 어떤 것도 밖으로 나가지 않습니다. 컨텍스트는 새로운 세션이 추가될 때마다 점점 커지는 눈덩이와 같습니다.</p>
+</div>
+<div id="diag-growth" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-14b13f17666ba05c6bcc5aa65cb19f56.svg" alt="에이전트 파일 성장 곡선 — 세션 1에서 48까지" width="387" height="734">
+</div>
+</div>
+<div class="paragraph">
+<p>이것은 버그가 아니라, 모든 세부 사항을 꼼꼼하게 아카이빙하는 세션 종료 절차의 직접적인 결과입니다. 시스템이 자신의 성공으로 인해 피해를 입은 셈입니다.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_진단_트리플_리던던시triple_redundancy">진단: 트리플 리던던시(Triple Redundancy)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>에이전트에게 문제 진단을 요청합니다. 에이전트의 답변은 즉각적이고 정확합니다.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">파일</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">줄</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">역할</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">문제</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/INDEX.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">260+</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EAGER (즉시 로드)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">001 이후 모든 세션 테이블 —<strong>세션당 +1행</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/SESSIONS_HISTORY.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">55</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">열렬한</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">요약 표 —<strong>INDEX와의 중복</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>COMPLETED_TASKS_ARCHIVE_2026-04.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1756</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EAGER (암시적)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4월 모든 세션의 전체 상세 정보</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/sessions/*.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">총 ~5200</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">LAZY (추정)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">개인 기록물, 하지만<strong>사용되지 않음</strong>모든 내용이 이미 `COMPLETED_TASKS`에 있기 때문입니다</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>에이전트는 네 가지 근본 원인을 식별합니다:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>COMPLETED_TASKS_ARCHIVE가 모든 것을 흡수합니다</strong>— 아카이브를 가리키는 대신`.sessions/`, 그는 각 세션을 그대로 모두 복사합니다.</p>
+</li>
+<li>
+<p><strong>INDEX.adoc은 전체 이력 역할을 합니다</strong>— "최근 세션" 테이블에 30개 이상의 항목이 포함되어 있습니다.</p>
+</li>
+<li>
+<p><strong>중복된 `SESSIONS_HISTORY.adoc</strong>— `INDEX`와 동일한 정보, 다른 형식.</p>
+</li>
+<li>
+<p><strong>LAZY 규칙이 준수되지 않았습니다</strong>— `COMPLETED_TASKS`는 모든 것을 포함하고 있으므로 암시적으로 EAGER입니다.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>그의 제안은 급진적입니다. `INDEX`를 10개 세션으로 제한하고, `COMPLETED_TASKS`를 비우며, `SESSIONS_HISTORY`를 순수 LAZY로 이동하는 것입니다. 즉각적인 이점은 다음과 같습니다.<strong>약 1900행 절약됨</strong>제공해주신 텍스트가 없습니다. 번역할 내용을 입력해 주세요.</p>
+</div>
+<div class="paragraph">
+<p>깔끔하고 효율적이며 논리적입니다. 하지만 저는 이 접근 방식에 문제가 있다고 생각합니다.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_내가_뻔한_해결책을_거부한_이유">내가 뻔한 해결책을 거부한 이유</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>에이전트의 솔루션은 캐시를 최적화하는 엔지니어의 방식입니다. 제한하기. 잘라내기. 중복 제거하기.</p>
+</div>
+<div class="paragraph">
+<p>하지만 이러한 "중복"은 실제로는 중복이 아닙니다. 각 거버넌스 파일은 하나의<strong>다른 각도</strong>동일한 현실에 대해:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>색인</strong>\= vue macro, 경영진 대시보드</p>
+</li>
+<li>
+<p><strong>SESSIONS_HISTORY</strong>\= 선형 연대기 표, 점수 기록됨</p>
+</li>
+<li>
+<p><strong>완료된_작업_아카이브</strong>\= 메트릭이 포함된 상세 서술</p>
+</li>
+<li>
+<p><strong>sessions/*.adoc</strong> = 개별 아카이브, 전체 컨텍스트</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>단순한 중복이 아닙니다. 이것은<strong>구조화된 다중 관점</strong>. 이것이 바로 우리가 증류(distill)하기 위해 필요한 것입니다. 그래야 나중에 인간(또는 더 잘 훈련된 미래의 LLM)이 다양한 관점을 교차 분석하여 패턴을 추출할 수 있습니다.</p>
+</div>
+<div class="paragraph">
+<p>데이터 사이언티스트가 당신에게 "6개 컬럼 중 3개를 삭제합시다, 서로 상관관계가 있네요."라고 말한다고 상상해 보세요. 당신은 뭐라고 답하시겠습니까? 각 컬럼이 동일한 현상의 서로 다른 차원을 포착하고 있다면, 상관관계가 곧 중복을 의미하는 것은 아니라고 답하시겠습니까? 그리고 바로 그러한 차원의 풍부함이 데이터셋을 활용 가능하게 만드는 것이라고 답하시겠습니까?</p>
+</div>
+<div class="paragraph">
+<p>그것은 나의 직관입니다. 그리고 나는 에이전트의 냉정한 이성에 맞서 그것을 옹호합니다.</p>
+</div>
+<div class="paragraph">
+<p><em><em>_ 제 생각에 이것은 단순히 모든 것을 집어넣는 '잡동사니 저장소&#8217;가 아닙니다. 모든 것을 무작정 밀어넣는 것이 아니라, 세션 종료 절차의 구조화된 결과물을 이동시키는 것입니다. 즉, 각 파일이 고유의 관점과 중복성을 가지며, 이러한 중복성은 실제로는 풍부함을 더해줍니다. 바로 이러한 다차원적인 자료가 증류(distillation) 과정에서 더 좋은 결과를 만들어낼 것입니다. </em>_</em></p>
+</div>
+<div class="paragraph">
+<p>에이전트가 충격을 받았습니다. 그리고 수정합니다.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_제안_동일한_한파">제안: 동일한 한파</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>그러자 에이전트는 풍부한 데이터셋에 대한 나의 직관을 존중하면서도, 컨텍스트가 폭발하는 기술적 문제를 해결하는 더 세밀한 메커니즘을 제안했습니다.</p>
+</div>
+<div class="paragraph">
+<p>원리는 간단하며 패턴에서 직접 영감을 받았습니다<strong>핫/웜/콜드 스토리지</strong>아카이브 관리에 적용된:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Hot (EAGER)</strong>\= INDEX 내의 마지막 10개 세션, 세션 N+1의 PROMPT_REPRISE, 마지막 2개의 세션 파일</p>
+</li>
+<li>
+<p><strong>웜 (LAZY)</strong>\= 최근 <code>SESSIONS_HISTORY</code>, <code>SCRIPT_VERIFICATION</code>, 모든 참조 문서</p>
+</li>
+<li>
+<p><strong>콜드 (backup/)</strong>\= 나머지 전체, 이동됨<strong>온전한</strong>, 변환 없이, 재인덱싱 없이</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">.agents/
+├── INDEX.adoc                         → Sessions N-9 à N (10 dernières)
+├── SESSIONS_HISTORY.adoc              → Sessions N-9 à N
+├── SCRIPT_VERIFICATION.adoc           → Dernière vérif (pas d'historique)
+├── PROMPT_REPRISE.adoc                → Session N+1 uniquement
+├── sessions/                          → Sessions N-1 à N uniquement
+└── backup/
+    └── Y2026-sessions-001-039/          ← Vague froide, COPIE INTÉGRALE
+        ├── INDEX.adoc                  → Sessions 001 à 039 (complet)
+        ├── SESSIONS_HISTORY.adoc       → Sessions 001 à 039 (complet)
+        ├── COMPLETED_TASKS_ARCHIVE.adoc → Sessions 001 à 039 (complet)
+        └── sessions/                   → 001.adoc, 002.adoc...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>메커니즘의 핵심:<strong>백업은 중앙 인덱스가 아니라, 지난 웨이브의 동일한 복사본입니다.</strong>활성 세션이 10개를 초과할 때, 아무것도 삭제하지 않습니다. 아무것도 재인덱싱하지 않습니다. 아무것도 병합하지 않습니다. 세션 N-10 시점의 에이전트 파일 묶음을 그대로 가져와서 다음으로 이동합니다.<code>backup/`전문 번역가입니다. 프랑스어에서 한국어로 번역해 드리겠습니다. 모든 백틱 코드 스팬(</code>&#8230;&#8203;`)은 내용, 공백, 위치를 변경하지 않고 그대로 유지하겠습니다. 이 텍스트가 더 큰 문장의 일부일 수 있으므로, 추가 맥락 요청 없이 해당 단편을 번역하겠습니다. 설명, 해설, 서론, 대안, 옵션 없이 번역된 텍스트만 출력하겠습니다.</p>
+</div>
+<div class="paragraph">
+<p>활성 파일들은 잘립니다:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>INDEX : 마지막 10줄만 (<code>sliding window</code>)</p>
+</li>
+<li>
+<p>SESSIONS_HISTORY : 동일함</p>
+</li>
+<li>
+<p>COMPLETED_TASKS_ARCHIVE : 현재 기간을 위한 새 파일</p>
+</li>
+<li>
+<p>sessions/ : 최근 2개 세션만</p>
+</li>
+</ul>
+</div>
+<div id="diag-hot-warm-cold" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-7be2ce1a71990e797644d73a52b82691.svg" alt="에이전트 컨텍스트의 Hot/Warm/Cold 아키텍처 — EAGER/LAZY/backup" width="1633" height="922">
+</div>
+</div>
+<div class="paragraph">
+<p>즉각적인 이득은 엄청납니다. EAGER 컨텍스트가 다음으로 변경됩니다:<strong>약 5200행에서 약 300행으로</strong>17분의 1로 감소했습니다. 단 한 줄의 과거 데이터 손실 없이 말이죠.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_이것이_왜_잡동사니_보관함이_아닌가">이것이 왜 잡동사니 보관함이 아닌가</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>에이전트는 첫 번째 반복 단계에서 ~할까 봐 우려했습니다.`backup/`블랙박스 — 즉, 다시는 읽지 않을 파일들을 던져 넣는 폴더가 되는 것입니다. 이는 정당한 두려움입니다. 하지만 이는 혼동에서 비롯된 것입니다.</p>
+</div>
+<div class="paragraph">
+<p>'잡동사니&#8217;라는 것은 파일을 그냥 던져 넣는 것을 말합니다<strong>구조 없이, 관례 없이, 그룹화 로직 없이</strong>. 여기에서 백업은 기간별(<code>Y2026-001-039</code>)로 구조화되어 있으며, 각 백업 폴더에는<strong>동일한 구조</strong>폴더가`.agents/<code>활성: `INDEX</code>, <code>SESSIONS_HISTORY</code>, <code>COMPLETED_TASKS_ARCHIVE</code>, <code>sessions/</code>.</p>
+</div>
+<div class="paragraph">
+<p>이것은 잡동사니를 넣는 곳이 아닙니다. 이것은 하나의<strong>타임스탬프가 찍힌 스냅샷</strong>심지어 이것은 단순화된 버저닝 메커니즘이라고도 할 수 있습니다. 다만 개별 파일이 아니라, 특정 시점 T의 거버넌스 패키지 전체를 버저닝한다는 점이 다릅니다.</p>
+</div>
+<div class="paragraph">
+<p>과거의 정보를 다시 찾고 싶을 때, 중앙 인덱스가 필요하지 않습니다. 다음 두 가지 옵션이 있습니다:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>타겟팅된 <code>grep</strong> : `grep -r "zsh" backup/Y2026-001-039/</code>— 그리고 해당 기간 내에 `zsh`가 언급된 모든 내용을 관점(INDEX, SESSIONS_HISTORY, 세션 아카이브)에 관계없이 찾을 수 있습니다.</p>
+</li>
+<li>
+<p><strong>수동 재통합</strong>: 백업 폴더를 활성 컨텍스트로 일시적으로 복사한 다음, 에이전트에게 해당 특정 기간을 분석하도록 요청합니다.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>인덱스는 암시적입니다. 그것은 파일 구조 자체에 있으며, 각 파일은 이미 그 자체의 관점에서 하나의 인덱스입니다.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_선반의_은유">선반의 은유</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>메커니즘을 직관적으로 만들기 위해, 저는 이를 세 개의 선반으로 개념화했습니다:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>선반 1 (EAGER)</strong>— 작업 계획. 내가 <strong>지금</strong> 필요한 것. 최신 INDEX, PROMPT_REPRISE, 절대 규칙. 가볍고, 즉각적이며, 결정적인 것.</p>
+</li>
+<li>
+<p><strong>선반 2 (LAZY)</strong>— 참조 라이브러리입니다. 요청 시 찾아올 수 있는 내용들이죠. 기술 참조 문서, 최근 이력, 절차서 등이 포함됩니다. 용량은 더 크지만 메모리에 상주하지는 않습니다.</p>
+</li>
+<li>
+<p><strong>Cave (backup/)</strong>— 콜드 아카이브(archives froides). 지나갔지만 버리고 싶지 않은 모든 것들. 에이전트는 절대 그곳에 들어가지 않는다. 인간은 증류하고 싶을 때 그곳으로 내려간다.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>상담원은 처음에 네 번째 선반을 제안했습니다 — 하나의`index-backup.adoc`LAZY`라고 불리며 전체 백업의 목차를 포함하는 방식이었습니다. 저는 거절했습니다. 이는 이미 선형적 증가로 고통받고 있는 시스템에 또 하나의 중복을 추가하는 일이 될 것입니다. 아카이브된 파일 구조 자체가 이미 인덱스입니다.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_이중_트리거_센서">이중 트리거 센서</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>개념화는 탄탄했지만, 한 가지 맹점이 남아 있었습니다:<strong>정확히 언제 회전을 실행해야 하나요?</strong>초기 기사에서는 이를 미결정 문제로 식별했습니다. 이틀 후, 그 답은 6개 프로젝트의 거버넌스 파일에 명시되었습니다: 두 개의 트리거를 가진 센서입니다.</p>
+</div>
+<div class="sect2">
+<h3 id="_자동_트리거_n_10_0">자동 트리거 — `N % 10 == 0</h3>
+<div class="paragraph">
+<p>첫 번째 트리거는 수학적입니다. 세션 번호가 10의 배수일 때 — 세션 10, 20, 30, 40 — 백업 로테이션이 세션 종료 절차 내의 6단계 직후에 자동으로 실행됩니다.</p>
+</div>
+<div class="paragraph">
+<p>왜 10인가요? 이는 두 가지 상반된 힘 사이의 타협점입니다. 너무 짧은 창(5개 세션)은 연속성에 필요한 컨텍스트를 잃게 되고, 너무 긴 창(20개 세션)은 컨텍스트 비대화 문제를 해결하지 못합니다. 하루에 한두 번의 세션 속도로 10개 세션은 약 일주일의 작업 분량을 커버하며, 이는 에이전트가 최근의 결정들을 기억하기에는 충분하지만 컨텍스트가 폭발할 정도는 아닙니다.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_임계값_트리거_500_라인_eager">임계값 트리거 — 500 라인 EAGER</h3>
+<div class="paragraph">
+<p>두 번째 트리거는 동적입니다. 세션 번호와 관계없이, 누적된 EAGER 파일이 다음을 초과하면<strong>500행</strong>, 회전이 시작됩니다.</p>
+</div>
+<div class="paragraph">
+<p>이 임계값은 세션이 예외적으로 생산적인 시나리오, 즉 적은 수의 세션으로 많은 콘텐츠가 작성되는 경우를 방지합니다. 120행의 편집 콘텐츠를 생성하는 세션은 두 줄을 수정하는 디버그 세션보다 <code>COMPLETED_TASKS_ARCHIVE`를 훨씬 더 빠르게 증가시킵니다. 다음을 통해 측정되는 500행의 임계값은`wc -l .agents/INDEX.adoc .agents/archives/COMPLETED_TASKS_ARCHIVE_*.adoc PROMPT_REPRISE.adoc</code>, 이 비대칭성을 포착합니다.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_수동_트리거_rotation_backup">수동 트리거 — "rotation backup</h3>
+<div class="paragraph">
+<p>마지막으로, 인간이 주도권을 갖습니다. 키워드`rotation backup`, <code>backup rotation</code> ou `lance la rotation backup`세션 종료 여부와 관계없이 요청 시 절차를 트리거합니다. 컨텍스트가 너무 무거워졌다고 느껴지지만 아직 10의 배수에 도달하지 않았을 때, 또는 새로운 작업 단계를 시작하기 전 현재 단계를 아카이빙하고 싶을 때 유용합니다.</p>
+</div>
+<div id="diag-capteur-trigger" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-2d439936c99229ba8e28f96922c324b7.svg" alt="백업 회전 센서의 세 가지 트리거 — `automatique`, `seuil`, `manuel" width="554" height="639">
+</div>
+</div>
+<div class="paragraph">
+<p>이 다이어그램은 세션 종료 절차에서 센서의 정확한 삽입 위치를 보여줍니다. 7단계는 선택 사항이며 두 가지 조건 중 하나가 참인 경우에만 실행되지만, 항상 *확인*됩니다. 최종 체크리스트에는 다음이 포함됩니다.<code>[✅] 7. Backup roté (si applicable)`전문 번역가입니다. 프랑스어를 한국어로 번역하겠습니다. 모든 백틱 코드 스팬(</code>&#8230;&#8203;`)은 내용, 공백, 위치를 변경하지 않고 그대로 유지하겠습니다. 텍스트가 더 큰 문장의 일부일 수 있으며, 추가 컨텍스트 요청 없이 해당 부분만 번역하겠습니다. 설명, 해설, 서론, 대안, 옵션 없이 번역된 텍스트만 출력하겠습니다.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_폐루프">폐루프</h3>
+<div class="paragraph">
+<p>이 센서는 이전 문서에서 열어두었던 루프를 닫습니다. Eager/Lazy 거버넌스는 두 세션 사이의 에이전트 메모리 문제를 해결했습니다. Hot/Warm/Cold 메커니즘은 메모리가 비대해지는 문제를 해결했습니다. 두 개의 트리거를 가진 센서는 '언제&#8217;의 문제를 해결하여, 컨텍스트 크기를 모니터링해야 하는 인간의 정신적 부담을 덜어줍니다.</p>
+</div>
+<div id="diag-boucle-fermee" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-3f6b72b110746dfb86f6e1d49882b789.svg" alt="에이전트 거버넌스의 세 가지 계층 — `Eager`/`Lazy`, `Hot`/`Warm`/`Cold`, `Capteur" width="1023" height="528">
+</div>
+</div>
+<div class="paragraph">
+<p>세 개의 계층은 논리적으로 쌓입니다. 첫 번째 계층은 에이전트에게 메모리를 제공합니다. 두 번째 계층은 이 메모리가 에이전트를 압도하지 않도록 방지합니다. 세 번째 계층은 사람이 신경 쓰지 않아도 되도록 이 메모리의 유지 관리를 자동화합니다.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cheroliv_com의_실질적인_마이그레이션">cheroliv.com의 실질적인 마이그레이션</h3>
+<div class="paragraph">
+<p>그 메커니즘은 이론에만 머물지 않았습니다.<code>cheroliv.com</code>, 첫 번째 백업 로테이션이 2026년 4월 29일에 실행되었습니다 — 세션 -6에서 2까지가 다음으로 마이그레이션되었습니다`.agents/backup/Y2026-sessions-neg6-a-002/`:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1682%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">파일</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">회전 전</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">회전 후</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">이득</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/INDEX.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">19개 세션이 나열됨</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10회 세션 (3-12)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-9개 입력 항목</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/SESSIONS_HISTORY.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">18개 세션</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10회 세션</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-8개 입력</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>COMPLETED_TASKS_ARCHIVE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">161줄 (세션 1-12)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">135줄 (세션 3-12)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-26행</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sessions/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20개 파일</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10개 파일</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-10개 파일</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>백업/</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">존재하지 않음</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1회 냉각 처리 (10개 세션 보관됨)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 냉찜질 팩</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>코드 라인 수의 증가량은 미미했습니다 — 프로젝트가 초기 단계이며, 세션이 12개뿐이기 때문입니다 — 하지만 중요한 점은 그<strong>메커니즘이 마련되어 있습니다</strong>다음 자동 순환은 세션 20에서 트리거되거나, <code>500`개의 `EAGER</code> 라인에 도달할 경우 더 빨리 트리거됩니다.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_인간_에이전트_레슨">인간-에이전트 레슨</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>이 048 세션은 AI 에이전트와의 협업에 관한 근본적인 무언가를 가르쳐 주었습니다.</p>
+</div>
+<div class="paragraph">
+<p>에이전트는 자연적인 편향을 가지고 있습니다: 에이전트는 다음을 추구합니다.<strong>최적화하다</strong>, à <strong>단순화하기</strong>, à <strong>중복 제거</strong>. 이는 깔끔하고 간결한 답변을 생성하도록 훈련된 시스템의 편향입니다. 풍부하고 다차원적인 데이터셋을 마주했을 때, 시스템의 첫 번째 반응은 그것을 가장 단순한 형태로 축소하는 것입니다.</p>
+</div>
+<div class="paragraph">
+<p>반면 인간은 다른 직관을 가지고 있습니다. 인간은 구조화된 중복이 하나의<strong>강점</strong>, 결점이 아닙니다. 동일한 현실에 대한 관점의 다양성이야말로 훗날 양질의 정수를 추출할 수 있게 해주는 바로 그 요소입니다.</p>
+</div>
+<div class="paragraph">
+<p>에이전트가 틀렸다는 것이 아닙니다. 에이전트의 "optimum"이 저의 것과 다를 뿐입니다. 에이전트는 다음을 위해 최적화합니다.<strong>현재</strong>— 즉각적인 문맥, 제기된 질문에 대한 빠른 답변. 인간은 다음을 위해 최적화합니다.<strong>미래</strong>— 3개월 후든 3년 후든 다시 찾아내고, 교차 검증하고, 추출할 수 있는 능력.</p>
+</div>
+<div class="paragraph">
+<p><em><em>_ 내가 원하는 것은 가공되지 않은 자료입니다. 당신의 생각, 당신의 망설임, 내 질문에 대한 당신의 답변들 말입니다. 당신의 종합된 결과물이 아니라요. 종합하는 것은 내가 당신보다 더 잘할 수 있습니다. 나는 원재료를 원합니다. </em>_</em></p>
+</div>
+<div class="paragraph">
+<p>세션 끝에 내가 그에게 한 이 말이 모든 것을 요약합니다. 에이전트는 생산 도구입니다. 인간은 증류 도구입니다. 거버넌스는 에이전트가 모든 것을 스스로 이해하도록 하기 위한 것이 아니라, 나중에 인간이 생산된 결과물을 가공할 수 있도록 하기 위한 것입니다.</p>
+</div>
+<div class="paragraph">
+<p>동일한 콜드 웨이브(cold wave)는 이러한 철학의 건축적 구현입니다. 아무것도 버리지 않고, 아무것도 병합하지 않으며, 아무것도 재인덱싱하지 않습니다. 패키지를 온전한 상태 그대로 이동시킵니다. 정제 작업은 나중에 사람이 직접 수동으로 수행하게 됩니다.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_이전_기사의_논리적_후속편">이전 기사의 논리적 후속편</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>읽으셨다면<a href="/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html">Eager/Lazy 전략에 관한 문서</a>, 자연스러운 진행 과정을 확인하실 수 있습니다:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>제0108조</strong>— Eager/Lazy 거버넌스: 에이전트 컨텍스트를 두 가지 가용성 수준으로 <strong>어떻게</strong> 구조화할 것인가</p>
+</li>
+<li>
+<p><strong>이 항목 0110</strong>— 백업 메커니즘: 컨텍스트가 너무 방대해졌을 때, 이를 잃지 않고 <strong>어떻게</strong> 오래 유지(aging)시킬 것인가</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>첫 번째 게시글은 "에이전트가 두 세션 사이에서 아무것도 기억하지 못하는데, 어떻게 기억력을 부여할 수 있을까?"라는 질문에 답했습니다.</p>
+</div>
+<div class="paragraph">
+<p>이는 첫 번째 질문에서 필연적으로 도출되는 질문, 즉 "메모리가 세션마다 늘어나는데, 이를 지우지 않고 에이전트가 과부하되는 것을 어떻게 방지할 수 있는가?"에 대한 답이 됩니다.</p>
+</div>
+<div class="paragraph">
+<p>정답은 하나의 패턴으로 요약됩니다:<strong>뜨거움/따뜻함/차가움</strong>, 거버넌스 파일에 적용됩니다. 그리고 하나의 원칙으로:<strong>절대 아무것도 잃어버리지 말고, 항상 모든 것을 다시 찾아낼 것</strong>제시된 텍스트가 없습니다. 번역할 내용을 입력해 주세요.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_링크">링크</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>이전 글:<a href="/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html">AsciiDoc으로 AI 에이전트 제어하기</a></p>
+</li>
+<li>
+<p>내 사이트: <a href="https://cheroliv.com" class="bare">https://cheroliv.com</a></p>
+</li>
+<li>
+<p>프로젝트`magic-stick` : <a href="https://github.com/cheroliv/magic-stick" class="bare">https://github.com/cheroliv/magic-stick</a></p>
+</li>
+</ul>
+</div>
+<hr>
+<div class="paragraph">
+<p>훌륭한 거버넌스 시스템은 데이터를 절대 삭제하지 않습니다. 대신 데이터를 보관합니다.</p>
+</div>
+</div>
+</div></div>
+
+            <!-- Articles connexes (liens internes SEO) -->
+            
+                
+                    <section class="mt-5 pt-4 border-top">
+                        <h2 class="h4 mb-3">관련 기사</h2>
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0126_hyperframes_asciidoc_video_post.html" class="fw-semibold">HyperFrames-Gradle : Transformer l&#39;AsciiDoc en Vidéo MP4</a>
+                                    <br/><small class="text-muted">31 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0125_audit_conso_opencode_methodologie_comparaison_prix_llm_post.html" class="fw-semibold">내 LLM 소비 감사: SQLite, OpenCode, Ollama Cloud, 그리고 내 프로 구독이 왜 글로벌 시장을 압도하는가</a>
+                                    <br/><small class="text-muted">18 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0124_architecture_plugin_gradle_racine_consommateur_independant_post.html" class="fw-semibold">L&#39;Architecture « Plugin Indépendant + Racine Consommateur » : Pourquoi mes Builds Gradle Se Dédoublent</a>
+                                    <br/><small class="text-muted">14 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0123_knowledge_graph_moteur_recommandation_articles_connexes_post.html" class="fw-semibold">Le Knowledge Graph comme moteur de recommandation : comment j&#39;ai tué les « articles connexes » chronologiques</a>
+                                    <br/><small class="text-muted">12 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                    </section>
+                
+            
+
+            <!-- Section Commentaires Disqus -->
+            <section id="disqus_thread" class="mt-5"></section>
+            <script>
+                /*<![CDATA[*/
+                var disqus_identifier = "blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html";
+
+                (({disqus_shortname, document}) => {
+                    injectScript('//' + disqus_shortname + '.disqus.com/embed.js');
+                    injectScript('//' + disqus_shortname + '.disqus.com/count.js');
+
+                    function injectScript(url) {
+                        const s = document.createElement('script');
+                        s.async = true;
+                        s.src = url;
+                        (document.head || document.body).appendChild(s);
+                    }
+                })({'disqus_shortname': 'cheroliv', 'document': document});
+                /*]]>*/
+            </script>
+            <noscript>
+                <div class="alert alert-warning">
+                    JavaScript를 활성화하여 다음을 확인해 주십시오.
+                    <a href="https://disqus.com/?ref_noscript" class="alert-link">Disqus가 제공하는 댓글</a>.
+                </div>
+            </noscript>
+
+        </article>
+    </main>
+</div>
+
+<div>
+    <!-- Footer -->
+    <footer class="enhanced-footer" data-pagefind-ignore>
+        <div class="container">
+            <div class="row">
+                <!-- Brand Section -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="fw-bold">
+                        <i class="bi bi-code-slash me-2"></i>
+                        CHEROLIV
+                    </h5>
+                    <p class="footer-description">
+                        교수 설계 전문 개발자 교육강사.
+학습의 변화를 위한 혁신적인 e-러닝 솔루션 설계.
+                    </p>
+                    <div class="social-icons">
+                        <a href="https://github.com/cheroliv" target="_blank" aria-label="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <!--                        <a href="#" aria-label="LinkedIn">-->
+                        <!--                            <i class="fab fa-linkedin-in"></i>-->
+                        <!--                        </a>-->
+                        <!--                        <a href="#" aria-label="Twitter">-->
+                        <!--                            <i class="fab fa-twitter"></i>-->
+                        <!--                        </a>-->
+                        <a href="feed.xml" aria-label="RSS 피드">
+                            <i class="fas fa-rss"></i>
+                        </a>
+                        <a href="../../index.html#contact" aria-label="연락처">
+                            <i class="fas fa-paper-plane"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">내비게이션</h6>
+                    <ul class="footer-links">
+                        <li><a href="../../index.html"><i class="bi bi-chevron-right"></i>홈</a></li>
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#about'"><i class="bi bi-chevron-right"></i>À propos</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'index.html#services'"><i class="bi bi-chevron-right"></i>Services</a></li>-->
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#portfolio'"><i class="bi bi-chevron-right"></i>Portfolio</a></li>-->
+                        <li><a href="../../blog.html"><i class="bi bi-chevron-right"></i>블로그</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">리소스</h6>
+                    <ul class="footer-links">
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#formations'"><i class="bi bi-book"></i>Formations</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'blog.html'"><i class="bi bi-journal-text"></i>Articles</a></li>-->
+                        <li><a href="../../archive.html"><i class="bi bi-archive"></i>아카이브</a></li>
+<!--                        <li><a><i class="bi bi-journal-bookmark"></i>Mémos</a></li>-->
+                        <li><a href="https://pages-content.github.io/slides/" target="_blank"><i class="fa-regular fa-file-powerpoint"></i> 슬라이드</a></li>
+                        <li><a href="https://talaria-formation.github.io/formations/index.html" target="_blank"><i class="fa-solid fa-graduation-cap"></i> 교육</a></li>
+                        <li><a href="https://cccp.education/magic-stick/" target="_blank"><i class="fa-brands fa-linux"></i> 부팅 가능한 키</a></li>
+                        <!--                        <li><a href="#"><i class="bi bi-file-earmark-pdf"></i>Documentation</a></li>-->
+                        <!--                        <li><a href="#"><i class="bi bi-youtube"></i>Tutoriels vidéo</a></li>-->
+                    </ul>
+                </div>
+
+                <!-- Contact Section -->
+<!--                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">-->
+<!--                    <h6 class="fw-bold">Me contacter</h6>-->
+<!--                    <p class="mb-3">Une question ? Un projet ? N'hésitez pas à me contacter.</p>-->
+<!--                    <ul class="contact-info">-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-envelope-fill"></i>-->
+<!--                            <a th:href="${content.rootpath} + 'index.html#contact'">-->
+<!--                                Formulaire de contact-->
+<!--                            </a>-->
+<!--                        </li>-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-clock-fill"></i>-->
+<!--                            <span>Réponse sous 24-48h</span>-->
+<!--                        </li>-->
+<!--                    </ul>-->
+<!--                </div>-->
+
+                <!-- Location Section -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="fw-bold">위치</h6>
+                    <p class="mb-3">파리 지역에 기반을 두고 있으며, 프랑스 전역 및 원격 지원이 가능합니다.</p>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span>프랑스, 일드프랑스</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-globe"></i>
+                            <span>재택근무 가능</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-pin-map-fill"></i>
+                            <span>프랑스 내 이동</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <hr class="footer-divider">
+            <div class="footer-bottom">
+                <p>&copy; 2018-<span>2026</span> Cheroliv. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <!-- Firebase JS SDK (modular) — modulepreload avec SRI (les import ES n'acceptent pas integrity) -->
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js" integrity="sha384-P+iFrwsiok461zJMFNzaLCJ6d5taHsN2f/1LvJIbpS0rtmujFeLbSOgCXf/crZvt" crossorigin="anonymous">
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js" integrity="sha384-6QxeL5G6MDbdIGSX2HReBbwKEUGqiWqrrPjOdXy5yiS4yusI+qIuowuPhggbLsPm" crossorigin="anonymous">
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDa6zTpcWtA3qZarwK7Z7oMXxjxD33np3c",
+            authDomain: "cheroliv-contact.firebaseapp.com",
+            projectId: "cheroliv-contact",
+            storageBucket: "cheroliv-contact.firebasestorage.app",
+            messagingSenderId: "165984851604",
+            appId: "1:165984851604:web:6f99abe1747c81fa718681"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.__FIREBASE__ = { db, collection, addDoc, serverTimestamp };
+    </script>
+    <!-- highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/go.min.js" integrity="sha384-HdearVH8cyfzwBIQOjL/6dSEmZxQ5rJRezN7spps8E7iu+R6utS8c2ab0AgBNFfH" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js" integrity="sha384-Tm1Og6d1FV5GOFgkfZWi7DcSeMEA05xEeZfifgFC5IH6xxfoXwg5PaNNxrX4yinC" crossorigin="anonymous"></script>
+    <script>hljs.highlightAll();</script>
+    <!-- intl-tel-input JS -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/js/intlTelInput.min.js" integrity="sha384-tu2ddrBDiy1H44Ve2/1KjirLOOghLqZja42n/44oo+uDwcXF5oaxhu6Xi2zZr9nE" crossorigin="anonymous"></script>
+    <!-- Custom JS -->
+    <script src="../../js/script.js"></script>
+    <script src="../../js/contact.js"></script>
+    <script src="../../js/search-pagefind.js"></script>
+<!-- CONTACT-SEC: bakery — Turnstile API (async, non bloquant) -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</div>
+</body>
+</html>

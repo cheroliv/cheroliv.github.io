@@ -1,0 +1,1917 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="el">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Διακυβέρνηση ενός AI Agent με AsciiDoc: Η Στρατηγική Eager/Lazy μου για Sessions Opencode χωρίς Διαρροή Πλαισίου (Context Leak) — Cheroliv</title>
+
+    
+        <link rel="canonical" href="https://cheroliv.com/el/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+
+        <!-- che-i18n:hreflang:start -->
+        
+            <link rel="alternate" hreflang="fr" href="https://cheroliv.com/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="en" href="https://cheroliv.com/en/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="zh" href="https://cheroliv.com/zh/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="hi" href="https://cheroliv.com/hi/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="es" href="https://cheroliv.com/es/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="ar" href="https://cheroliv.com/ar/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="bn" href="https://cheroliv.com/bn/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="pt" href="https://cheroliv.com/pt/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="ru" href="https://cheroliv.com/ru/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="ur" href="https://cheroliv.com/ur/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="it" href="https://cheroliv.com/it/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="nl" href="https://cheroliv.com/nl/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="de" href="https://cheroliv.com/de/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="el" href="https://cheroliv.com/el/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="tr" href="https://cheroliv.com/tr/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="vi" href="https://cheroliv.com/vi/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="th" href="https://cheroliv.com/th/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="id" href="https://cheroliv.com/id/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="ko" href="https://cheroliv.com/ko/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="ja" href="https://cheroliv.com/ja/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="sr" href="https://cheroliv.com/sr/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="fa" href="https://cheroliv.com/fa/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+            <link rel="alternate" hreflang="x-default" href="https://cheroliv.com/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+        
+        <!-- che-i18n:hreflang:end -->
+
+        <!-- Open Graph -->
+        <meta property="og:site_name" content="Cheroliv"/>
+        <meta property="og:title" content="Διακυβέρνηση ενός AI Agent με AsciiDoc: Η Στρατηγική Eager/Lazy μου για Sessions Opencode χωρίς Διαρροή Πλαισίου (Context Leak) — Cheroliv"/>
+        <meta property="og:description" content="Αντιμετωπίζοντας τη διαρροή πλαισίου (context leak) μεταξύ των συνεδριών ενός AI agent, ανέπτυξα μια χειροποίητη στρατηγική διακυβέρνησης βασισμένη σε αρχεία AsciiDoc. Η αρχή: ένας πίνακας ελέγχου Eager με αυτόματη φόρτωση, ένα εγχειρίδιο ιδιοκτήτη Lazy κατά αίτημα και μια απαραίτητη διαδικασία λήξης συνεδρίας."/>
+        <meta property="og:type" content="article"/>
+        <meta property="og:url" content="https://cheroliv.com/el/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html"/>
+        <meta property="og:locale" content="el_GR"/>
+        <meta property="og:image" content="https://cheroliv.com/og-images/fr/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.png"/>
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary"/>
+        <meta name="twitter:title" content="Διακυβέρνηση ενός AI Agent με AsciiDoc: Η Στρατηγική Eager/Lazy μου για Sessions Opencode χωρίς Διαρροή Πλαισίου (Context Leak) — Cheroliv"/>
+        <meta name="twitter:description" content="Αντιμετωπίζοντας τη διαρροή πλαισίου (context leak) μεταξύ των συνεδριών ενός AI agent, ανέπτυξα μια χειροποίητη στρατηγική διακυβέρνησης βασισμένη σε αρχεία AsciiDoc. Η αρχή: ένας πίνακας ελέγχου Eager με αυτόματη φόρτωση, ένα εγχειρίδιο ιδιοκτήτη Lazy κατά αίτημα και μια απαραίτητη διαδικασία λήξης συνεδρίας."/>
+        <meta name="twitter:image" content="https://cheroliv.com/og-images/fr/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.png"/>
+        <meta name="description" content="Αντιμετωπίζοντας τη διαρροή πλαισίου (context leak) μεταξύ των συνεδριών ενός AI agent, ανέπτυξα μια χειροποίητη στρατηγική διακυβέρνησης βασισμένη σε αρχεία AsciiDoc. Η αρχή: ένας πίνακας ελέγχου Eager με αυτόματη φόρτωση, ένα εγχειρίδιο ιδιοκτήτη Lazy κατά αίτημα και μια απαραίτητη διαδικασία λήξης συνεδρίας."/>
+    
+
+    <!-- RSS feed autodiscovery -->
+    <link rel="alternate" type="application/rss+xml" title="Cheroliv — RSS Flux" href="https://cheroliv.com/feed.xml"/>
+
+    <script>
+        // IIFE to avoid polluting global scope
+        (function() {
+          try {
+            const theme = localStorage.getItem('preferred-theme');
+            if (theme) {
+              document.documentElement.setAttribute('data-bs-theme', theme);
+            }
+          } catch (e) {
+            // Reading from localStorage can fail in private browsing mode on some browsers
+            console.warn('Could not set theme from localStorage', e);
+          }
+        })();
+    </script>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet" integrity="sha384-Bk5cbLkZQ5raZ0+H2/+VbfYx3WpvxvQK4zqXZr7sYODuaX7bKXoSOnipQxkaS8sv" crossorigin="anonymous" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- intl-tel-input CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/css/intlTelInput.css" integrity="sha384-huckmaRY7yjByQizNg4/mcNFFWSCC1CCl6aFYN9cGKc7zuKh7+XNuoSpLwyEgCmk" crossorigin="anonymous">
+
+    <!-- highlight.js: theme will be managed dynamically by script.js -->
+    <link id="highlight-js-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/default.min.css" integrity="sha384-4Y0nObtF3CbKnh+lpzmAVdAMtQXl+ganWiiv73RcGVdRdfVIya8Cao1C8ZsVRRDz" crossorigin="anonymous">
+
+    <!-- Custom CSS -->
+    <link href="../../css/styles.css?v=20261109-2" rel="stylesheet" />
+
+    <link href="../../css/asciidoctor.css" rel="stylesheet"/>
+
+
+
+    <!-- Favicon -->
+    <link rel="shortcut icon"
+          href="../../img/cheroliv_logo_icon.png"/>
+
+
+
+    <!-- Meta tags pour SEO -->
+    <meta name="author" content="Cheroliv"/>
+
+    <!-- Duplicate content mitigation: pilot-batch mirrors the main blog -->
+    
+
+    <!-- Structured data: WebSite + Person -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://cheroliv.com/#website",
+          "url": "https://cheroliv.com/",
+          "name": "Cheroliv - Προγραμματιστής Εκπαιδευτής | Παιδαγωγική Μηχανική",
+          "inLanguage": "el",
+          "publisher": { "@id": "https://cheroliv.com/#person" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://cheroliv.com/#person",
+          "name": "Cheroliv",
+          "url": "https://cheroliv.com/",
+          "jobTitle": "Προγραμματιστής Εκπαιδευτής | Παιδαγωγική Μηχανική",
+          "sameAs": [ "https://github.com/cheroliv" ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+<div class="main-content-wrapper">
+    <div>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top" data-pagefind-ignore>
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="../../index.html#home">
+                <i class="bi bi-code-slash me-2"></i>
+                Cheroliv
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Εναλλαγή πλοήγησης">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-start">
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#home' : content.rootpath + 'index.html#home'}">Αρχική</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#about' : content.rootpath + 'index.html#about'}">À propos</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#services' : content.rootpath + 'index.html#services'}">Services</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#expertises' : content.rootpath + 'index.html#expertise'}">Εμπειρίες</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#formations' : content.rootpath + 'index.html#formations'}">Formations</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#portfolio' : content.rootpath + 'index.html#portfolio'}">Portfolio</a>-->
+<!--                    </li>-->
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../blog.html">Μπλογκ</a>
+                    </li>
+<!--                    <li class="nav-item dropdown">-->
+<!--                        <a class="nav-link dropdown-toggle"-->
+<!--                           href="#"-->
+<!--                           id="memosDropdown"-->
+<!--                           role="button"-->
+<!--                           data-bs-toggle="dropdown"-->
+<!--                           aria-expanded="false">-->
+<!--                            <i class="fa-duotone fa-memo"></i> Memos-->
+<!--                        </a>-->
+<!--                        <ul class="dropdown-menu" aria-labelledby="memosDropdown">-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0052_memo_jvm_post.html'}"><i class="fa-brands fa-java"></i> jvm</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0053_memo_kotlin_post.html'}"><i class="fa-brands fa-korvue"></i> kotlin</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0047_memo_gradle_post.html'}"><i class="fa-solid fa-industry"></i> gradle</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0060_memo_js_post.html'}"><i class="fa-brands fa-square-js"></i> javascript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0063_memo_ts_post.html'}"><i class="fa-brands fa-square-js"></i> typescript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0062_memo_css_post.html'}"><i class="fa-brands fa-css3-alt"></i> css</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0061_memo_html_post.html'}"><i class="fa-brands fa-html5"></i> html</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0066_memo_python_post.html'}"><i class="fa-brands fa-python"></i> python</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0021_memo_git_post.html'}"><i class="fa-brands fa-git-alt"></i> git</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2021/0030_memo_linux_post.html'}"><i class="fa-brands fa-linux"></i> linux</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0054_memo_cadrage_post.html'}"><i class="fa-solid fa-arrows-split-up-and-left"></i> cadrage</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0031_memo_design_system_post.html'}"><i class="fa-solid fa-pencil"></i> design system</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0016_asciidoc_markdown_memo_post.html'}"><i class="fa-brands fa-markdown"></i> asciidoc/markdown</a></li>-->
+<!--                        </ul>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#contact' : content.rootpath + 'index.html#contact'}">Contact</a>-->
+<!--                    </li>-->
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../index.html#contact">Επικοινωνία</a>
+                    </li>
+                </ul>
+                <!-- Theme Switcher moved outside the ul for simpler flexbox calculation -->
+                <div class="nav-item dropdown theme-switcher-container ms-lg-3">
+                    <button class="btn btn-outline-secondary dropdown-toggle theme-dropdown-btn"
+                            type="button"
+                            id="themeDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Επιλογή θέματος διεπαφής">
+                        <i class="bi bi-sun"></i>
+                        <span id="current-theme" class="visually-hidden">Καθαρό</span>
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="themeDropdown">
+                        <li><button class="dropdown-item theme-option"
+                                    type="button"
+                                    data-theme="light">
+                            <i class="bi bi-sun me-2"></i>Φωτεινό
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="dark">
+                            <i class="bi bi-moon me-2"></i>Σκοτεινό
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="high-contrast">
+                            <i class="bi bi-circle-half me-2"></i>Υψηλή αντίθεση
+                        </button></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:start -->
+                <div class="nav-item dropdown lang-switcher-container ms-lg-2">
+                    <button class="btn btn-outline-secondary dropdown-toggle lang-dropdown-btn"
+                            type="button"
+                            id="langDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Επιλογή γλώσσας">
+                        <span class="me-1">🇬🇷</span>
+                        <span class="ms-1">EL</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
+                        <li><a class="dropdown-item lang-option" href="../../../en/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="en">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇧</span>English
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../zh/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="zh">
+                            <span class="lang-flag me-2" aria-hidden="true">🇨🇳</span>中文
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../hi/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="hi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇳</span>हिन्दी
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../es/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="es">
+                            <span class="lang-flag me-2" aria-hidden="true">🇪🇸</span>Español
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="fr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇫🇷</span>Français
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ar/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="ar">
+                            <span class="lang-flag me-2" aria-hidden="true">🇸🇦</span>العربية
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../bn/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="bn">
+                            <span class="lang-flag me-2" aria-hidden="true">🇧🇩</span>বাংলা
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../pt/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="pt">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇹</span>Português
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ru/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="ru">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇺</span>Русский
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ur/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="ur">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇰</span>اردو
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../it/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="it">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇹</span>Italiano
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../nl/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="nl">
+                            <span class="lang-flag me-2" aria-hidden="true">🇳🇱</span>Nederlands
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../de/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="de">
+                            <span class="lang-flag me-2" aria-hidden="true">🇩🇪</span>Deutsch
+                        </a></li>
+                        <li><a class="dropdown-item lang-option active" href="0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="el">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇷</span>Ελληνικά
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../tr/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="tr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇷</span>Türkçe
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../vi/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="vi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇻🇳</span>Tiếng Việt
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../th/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="th">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇭</span>ไทย
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../id/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="id">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇩</span>Bahasa Indonesia
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ko/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="ko">
+                            <span class="lang-flag me-2" aria-hidden="true">🇰🇷</span>한국어
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ja/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="ja">
+                            <span class="lang-flag me-2" aria-hidden="true">🇯🇵</span>日本語
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../sr/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="sr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇸</span>Srpski
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../fa/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html" data-lang="fa">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇷</span>فارسی
+                        </a></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:end -->
+            </div>
+        </div>
+    </nav>
+</div>
+    <main class="container main-content-padding" id="main-content">
+        <article>
+            <script type="application/ld+json">
+                {
+                  "@context": "https://schema.org",
+                  "@graph": [
+                    {
+                      "@type": "Article",
+                      "mainEntityOfPage": { "@type": "WebPage", "@id": "https:\/\/cheroliv.com\/blog\/2026\/0108_gouvernance_agent_opencode_eager_lazy_post.html"},
+                      "headline": "\u0394\u03B9\u03B1\u03BA\u03C5\u03B2\u03AD\u03C1\u03BD\u03B7\u03C3\u03B7 \u03B5\u03BD\u03CC\u03C2 AI Agent \u03BC\u03B5 AsciiDoc: \u0397 \u03A3\u03C4\u03C1\u03B1\u03C4\u03B7\u03B3\u03B9\u03BA\u03AE Eager\/Lazy \u03BC\u03BF\u03C5 \u03B3\u03B9\u03B1 Sessions Opencode \u03C7\u03C9\u03C1\u03AF\u03C2 \u0394\u03B9\u03B1\u03C1\u03C1\u03BF\u03AE \u03A0\u03BB\u03B1\u03B9\u03C3\u03AF\u03BF\u03C5 (Context Leak)",
+                      "description": "\u03A0\u03CE\u03C2 constructed \u03AD\u03BD\u03B1 \u03BC\u03CC\u03BD\u03B9\u03BC\u03BF \u03C3\u03CD\u03C3\u03C4\u03B7\u03BC\u03B1 \u03B4\u03B9\u03B1\u03BA\u03C5\u03B2\u03AD\u03C1\u03BD\u03B7\u03C3\u03B7\u03C2 \u03B3\u03B9\u03B1 \u03C4\u03B9\u03C2 \u03C3\u03C5\u03BD\u03B5\u03B4\u03C1\u03AF\u03B5\u03C2 \u03BC\u03BF\u03C5 \u03BC\u03B5 \u03C4\u03BF\u03BD \u03C0\u03C1\u03AC\u03BA\u03C4\u03BF\u03C1\u03B1 Opencode, \u03B2\u03B1\u03C3\u03B9\u03C3\u03BC\u03AD\u03BD\u03BF \u03C3\u03B5 \u03BC\u03B9\u03B1 \u03C3\u03C4\u03C1\u03B1\u03C4\u03B7\u03B3\u03B9\u03BA\u03AE Eager\/Lazy \u03B4\u03B9\u03B1\u03C7\u03B5\u03AF\u03C1\u03B9\u03C3\u03B7\u03C2 \u03C0\u03BB\u03B1\u03B9\u03C3\u03AF\u03BF\u03C5 \u03BC\u03AD\u03C3\u03C9 \u03B1\u03C1\u03C7\u03B5\u03AF\u03C9\u03BD AsciiDoc \u03BC\u03B5 \u03AD\u03BB\u03B5\u03B3\u03C7\u03BF \u03B5\u03BA\u03B4\u03CC\u03C3\u03B5\u03C9\u03BD.",
+                      "datePublished": "2026-04-24",
+                      "dateModified": "2026-04-24",
+                      "author": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv", "url": "https://cheroliv.com/" },
+                      "publisher": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv" },
+                      "url": "https:\/\/cheroliv.com\/blog\/2026\/0108_gouvernance_agent_opencode_eager_lazy_post.html",
+                      "inLanguage": "el"
+                    },
+                    {
+                      "@type": "BreadcrumbList",
+                      "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "Αρχική", "item": "https:\/\/cheroliv.com\/"},
+                        { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https:\/\/cheroliv.com\/blog.html"},
+                        { "@type": "ListItem", "position": 3, "name": "\u0394\u03B9\u03B1\u03BA\u03C5\u03B2\u03AD\u03C1\u03BD\u03B7\u03C3\u03B7 \u03B5\u03BD\u03CC\u03C2 AI Agent \u03BC\u03B5 AsciiDoc: \u0397 \u03A3\u03C4\u03C1\u03B1\u03C4\u03B7\u03B3\u03B9\u03BA\u03AE Eager\/Lazy \u03BC\u03BF\u03C5 \u03B3\u03B9\u03B1 Sessions Opencode \u03C7\u03C9\u03C1\u03AF\u03C2 \u0394\u03B9\u03B1\u03C1\u03C1\u03BF\u03AE \u03A0\u03BB\u03B1\u03B9\u03C3\u03AF\u03BF\u03C5 (Context Leak)", "item": "https:\/\/cheroliv.com\/blog\/2026\/0108_gouvernance_agent_opencode_eager_lazy_post.html"}
+                      ]
+                    }
+                  ]
+                }
+            </script>
+            <header class="page-header mb-4">
+                <h1 class="h2">Διακυβέρνηση ενός AI Agent με AsciiDoc: Η Στρατηγική Eager/Lazy μου για Sessions Opencode χωρίς Διαρροή Πλαισίου (Context Leak)</h1>
+                <p class="lead">
+                    <em>Δημοσιεύτηκε 24 April 2026</em>
+                    
+                </p>
+            </header>
+
+            <div class="content" data-pagefind-body><div class="sect1">
+<h2 id="_περίληψη">Περίληψη</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Όταν εργαζόμαστε με έναν AI πράκτορα όπως ο Opencode σε σύνθετα έργα σε πολλές συνεδρίες, αντιμετωπίζουμε ένα θεμελιώδες πρόβλημα:<strong>η διαρροή πλαισίου</strong>. Ο πράκτορας δεν θυμάται την προηγούμενη συνεδρία. Όλα όσα του εξηγήθηκαν&#8201;&#8212;&#8201;η αρχιτεκτονική, οι συμβάσεις, η κατάσταση του backlog&#8201;&#8212;&#8201;χάνονται. Η ανακατασκευή αυτού του πλαισίου σε κάθε συνεδρία είναι δαπανηρή, αργή και πηγή σφαλμάτων.</p>
+</div>
+<div class="paragraph">
+<p>Αυτό το άρθρο παρουσιάζει τη χειροποίητη στρατηγική που δημιούργησα για την επίλυση αυτού του προβλήματος: ένα διαρκές σύστημα διακυβέρνησης βασισμένο σε αρχεία AsciiDoc, με μια διχοτόμηση<strong>Άμεση/Lazy</strong>για τη βελτιστοποίηση της κατανάλωσης του token πλαισίου, και μια<strong>υποχρεωτική διαδικασία αποσύνδεσης από τη συνεδρία</strong>για τη διασφάλιση της συνέχειας.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_η_σκηνή_δευτέρα_21_απριλίου_900">Η Σκηνή: Δευτέρα 21 Απριλίου, 9:00</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ξαναabνοίγω το Opencode για να συνεχίσω το plugin Gradle μου`plantuml-plugin`Χθες το βράδυ, ಕಳೆದα τρεις ώρες συζητώντας με τον πράκτορα για την αρχιτεκτονική του pool των API keys&#8201;&#8212;&#8201;<code>rotation round-robin</code>, <code>gestion des quotas</code>, <code>fallback automatique</code>. Σήμερα το πρωί, ο πράκτορας με κοιτάζει σαν ψάρι ενυδρείου.</p>
+</div>
+<div class="paragraph">
+<p><em><em>_&#8201;&#8212;&#8201;Γεια σας, είμαι ο βοηθός σας Opencode. Πώς μπορώ να σας βοηθήσω σήμερα; </em>_</em></p>
+</div>
+<div class="paragraph">
+<p>Όχι&#8201;&#8212;&#8201;Α, ναι, η δεξαμενή κλειδιών API, είχαμε μείνει στη δομή YAML. Όχι&#8201;&#8212;&#8201;Προσοχή,<code>PlantumlManager`είναι ένα αντικείμενο Kotlin singleton, όχι μια κλάση. Όχι&#8201;&#8212;&#8201;Όχι, αποφασίσαμε χθες ότι`SyntaxValidationResult`έμενε μια sealed class nested μέσα στο`PlantumlService</code>.</p>
+</div>
+<div class="paragraph">
+<p>Όλα πρέπει να γίνουν ξανά. Ή μάλλον: όλα πρέπει να ξαναεξηγηθούν. Θα περάσω τα πρώτα είκοσι λεπτά της συνεδρίας μου ανακατασκευάζοντας ένα πλαίσιο που ο πράκτορας είχε ήδη στα χέρια του χθες. Είκοσι λεπτά καμένων tokens. Είκοσι λεπτά που θα μπορούσα να κωδικοποιώ, αλλά αντίθετα κάνω υποχρεωτική διδακτική.</p>
+</div>
+<div class="paragraph">
+<p>Δεν πρόκειται για bug του Opencode. Είναι η ίδια η φύση των συνομιλητικών LLM: μεταξύ δύο συνεδριών, η μνήμη εργασίας είναι<strong>πλήρως διαγραμμένη</strong>. Ο πράκτορας δεν θυμάται την προηγούμενη αποστολή, τις αποφάσεις που ελήφθησαν, τις παγίδες που εντοπίστηκαν, τον κώδικα που γράψαμε μαζί.</p>
+</div>
+<div class="paragraph">
+<p>Το έχω ζήσει δεκάδες φορές. Σε τέσσερα ταυτόχρονα έργα. Με συνεχόμενες συνεδρίες για εβδομάδες. Έκανα τον υπολογισμό: κατά μέσο όρο,<strong>30 έως 40 % του időtartamának</strong>αφιερώθηκε στην επαναπροσδιορισμό του πλαισίου του agent. Στη συνεδρία 87 του project`plantuml-plugin`, έσπασα. Δεν μπορούσα πια να επιτρέψω στον εαυτό μου να εξηγήσω για δέκατη φορά ότι`AttemptEntry`είναι ένα top-level data class στο`DiagramProcessor.kt`.</p>
+</div>
+<div class="paragraph">
+<p>Χρειαζόμουν ένα σύστημα. Όχι ένα hack. Μια πραγματική διακυβέρνηση.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_η_γένεση_από_το_χάος_στη_μέθοδο">Η Γένεση: Από το Χάος στη Μέθοδο</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_οι_πρώτες_συνεδρίες_η_εποχή_του_σκότους">Οι Πρώτες Συνεδρίες: Η Εποχή του Σκότους</h3>
+<div class="paragraph">
+<p>Το πρώτο μου project με το Opencode,<code>plantuml-plugin</code>, ξεκίνησε χωρίς καμία διακυβέρνηση. Κάνω μια ερώτηση, ο πράκτορας απαντά, κάνουμε επαναλήψεις, η συνεδρία τελειώνει, και την επόμενη μέρα ξεκινάμε από το μηδέν. Ήταν η συνεδρία 1, μετά η 2, μετά η 3&#8230;&#8203; μέχρι τη συνεδρία 62 όπου συνειδητοποιώ ότι έχασα συσσωρευμένες ώρες επανεξηγώντας την ίδια αρχιτεκτονική.</p>
+</div>
+<div class="paragraph">
+<p>Σ τη συνεδρία 62, τα στοιχεία είναι εκεί:<strong>198 unit tests πέρασαν</strong>, <strong>42 λειτουργικοί έλεγχοι επικυρώθηκαν</strong>, το πρόσθετο λειτουργεί. Αλλά το γνωστικό κόστος είναι ανυπόφορο. Κάθε νέα συνεδρία ξεκινά με έναν μονολόγο είκοσι λεπτών για τη δομή του έργου.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_το_επεισόδιο_του_καταστραμμένου_site_yml_σεσσόν_2_bakery_plugin">Το Επεισόδιο του καταστραμμένου <code>site.yml</code> (Σεσσόν 2, bakery-plugin)</h3>
+<div class="paragraph">
+<p>Η μέθοδος γεννιέται επίσης από μια καταστροφή. Στο έργο`bakery-gradle`, στη συνεδρία 2, ζητώ από τον πράκτορα να τροποποιήσει το αρχείο`site.yml`. Ο πράκτορας, χωρίς να ελέγξει αν το αρχείο είναι εκδοχισμένο, κάνει έναν`Write`πλήρες που αντικαθιστά το περιεχόμενο. Αποτέλεσμα: τα πραγματικά tokens (κλειδιά API Firebase, μυστικά ανάπτυξης) αντικαθίστανται από εικονικά placeholders. Το αρχείο δεν ήταν στο git&#8201;&#8212;&#8201;ήταν στο`.gitignore`για την προστασία των μυστικών.</p>
+</div>
+<div class="paragraph">
+<p>Χωρίς αποθήκευση. Χωρίς`git restore`όσο είναι δυνατόν. Έχω κολλήσει. Πρέπει να ξαναχτίσω χειροκίνητα το αρχείο ρυθμίσεων, να ξαναβρω τα tokens στους διαχειριστές κωδικών μου και να τα ενώσω όλα ξανά.</p>
+</div>
+<div class="paragraph">
+<p>Από αυτή την απογοήτευση γεννιέται η<strong>Απόλυτος Κανόνας 1b</strong> :</p>
+</div>
+<div class="paragraph">
+<p><em><em>_ <strong>ΠΟΤΕ ΜΗΝ υπεργράφετε</strong>ένα αρχείο config με ένα`Write`πλήρες όταν ένα`Edit`μερικό αρκεί.<strong>ΠΟΤΕ ΜΗ αντικαθιστάτε</strong>ευαίσθητες τιμές με εικονικές τιμές.<strong>Ελέγξτε τα <code>git check-ignore</code> και `git ls-files</strong>πριν από οποιαδήποτε τροποποίηση. </em>_</em></p>
+</div>
+<div class="paragraph">
+<p>Αυτός ο κανόνας, που σήμερα είναι χαραγμένος στο μάρμαρο όλων των αρχείων μου`AGENT.adoc` et `INDEX.adoc`σε τέσσερα έργα, γεννήθηκε από ένα πραγματικό λάθος που μου κόστισε μία ώρα χειροκίνητης εργασίας.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_η_μεταφορά_markdown_asciidoc_σεασία_1_cheroliv_com">Η Μεταφορά Markdown → AsciiDoc (Σεασία 1, cheroliv.com)</h3>
+<div class="paragraph">
+<p>Στις 25 Απριλίου 2026, στο`cheroliv.com`, παίρνω μια ριζική απόφαση: να μετατρέψω ολόκληρη τη διακυβέρνηση από Markdown σε AsciiDoc. Δεν είναι θέμα αισθητικής. Είναι θέμα λειτουργικότητας. Το AsciiDoc προσφέρει μια σημασιολογική δομή που τα LLM διαβάζουν καλύτερα: ιεραρχικές ενότητες, τυποποιημένους πίνακες, προειδοποιήσεις (<code>NOTE</code>, <code>WARNING</code>, <code>CAUTION</code>), χαρακτηριστικά εγγράφου αναγνώσιμα από μηχανές.</p>
+</div>
+<div class="paragraph">
+<p>Η συνεδρία 1 του`cheroliv.com`τυποποιήστε τη δομή :</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Μετατροπή του`AGENTS.md` en <code>AGENT.adoc</code></p>
+</li>
+<li>
+<p>Δημιουργία εξειδικευμένων πρακτόρων:`CODER.adoc`, <code>SCRUM_MASTER.adoc</code>, <code>PLANTUML_DESIGNER.adoc</code></p>
+</li>
+<li>
+<p>Δημιουργία της δομής Eager/Lazy:`INDEX.adoc`, <code>SESSIONS_HISTORY.adoc</code>, <code>AGENT_SESSION_MANAGER.adoc</code>, <code>SESSION_CHECKLIST.adoc</code>, <code>PROCEDURES.adoc</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Ένα μόνο commit:`90975e9 refactor: migrate agent governance from Markdown to AsciiDoc`. Και ο ιστότοπος συνεχίζει να λειτουργεί.</p>
+</div>
+<div id="diag-timeline" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-57ad1ce9f44ded5217189039bb48340e.svg" alt="Χρονοδιάγραμμα ανάπτυξης συνεδριών στα 4 έργα" width="2355" height="311">
+</div>
+</div>
+<div class="paragraph">
+<p>Η παραπάνω χρονική γραμμή απεικονίζει την πραγματική πρόοδο. Το σημείο καμπής είναι η συνεδρία 87: εκεί που η απογοήτευση από την επαναλαμβανόμενη επαναπλασίαση του πλαισίου υπερβαίνει το όριο ανοχής, και η μέθοδος Eager/Lazy παύει να είναι μια ιδέα για να γίνει ανάγκη.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_η_στρατηγική_eagerlazy_σε_βάθος">Η Στρατηγική: Eager/Lazy σε βάθος</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_φιλοσοφία_πληροφορική_προσωρινής_μνήμης_εφαρμοσμένη_στη_γνώση">Φιλοσοφία: Πληροφορική Προσωρινής Μνήμης Εφαρμοσμένη στη Γνώση</h3>
+<div class="paragraph">
+<p>Η προσέγγισή μου εμπνέειται άμεσα από τη διαχείριση της προσωρινής μνήμης (cache) της πληροφορικής. Όλα όσα είναι<strong>κριτική και συχνά χρησιμοποιούμενη</strong>πρέπει να είναι άμεσα προσβάσιμο (<strong>Ανυπομονητικός</strong>). Όλα όσα είναι<strong>πλαίσιο ή μεγάλου όγκου</strong>πρέπει να φορτωθεί κατά yêu cầu (<strong>Τεμπέλης</strong>).</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 42.8571%;">
+<col style="width: 42.8572%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top">Eager (Πίνακας Ελέγχου)</th>
+<th class="tableblock halign-left valign-top">Lazy (Εγχειρίδιο Ιδιοκτήτη)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Μέγεθος</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">&lt; 100 γραμμές, &lt; 10k tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Απεριόριστο, λεπτομερές</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Φόρτωση</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Αυτόματο, στην αρχή της συνεδρίας</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Κατόπιν αιτήματος του πράκτορα</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Περιεχόμενο</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Απόλυτοι κανόνες, τρέχουσα αποστολή, κρίσιμη κατάσταση</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Αρχεία συνεδριάσεων, πλήρες ιστορικό, λεπτομερείς διαδικασίες, τεχνικές αναφορές</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Ρόλος</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Κατευθύνετε αμέσως τον πράκτορα</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Απάντηση σε ερωτήσεις βαθύτου πλαισίου</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_τα_eager_αρχεία_ο_πίνακας_ελέγχου">Τα Eager Αρχεία: Ο Πίνακας Ελέγχου</h3>
+<div class="paragraph">
+<p>Αυτά τα αρχεία βρίσκονται στη ρίζα κάθε έργου και φορτώνονται αυτόματα από τον πράκτορα στην αρχή κάθε συνεδρίας. Αποτελούν το<strong>πίνακας ελέγχου</strong>-- κρίσιμες πληροφορίες, άμεσα προσβάσιμες.</p>
+</div>
+<div id="diag-eager-lazy" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-91cbe70c345825a04aa07ebe6956c466.svg" alt="Αρχιτεκτονική Eager/Lazy των αρχείων διακυβέρνησης" width="2169" height="529">
+</div>
+</div>
+<div class="paragraph">
+<p><strong>AGENT.adoc</strong>-- Το κύριο αρχείο. Στο`cheroliv.com`, έχει 200 γραૂම් και περιέχει:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Οι απόλυτοι κανόνες του έργου (όχι commit χωρίς άδεια, όχι`rm`χωρίς επιβεβαίωση)</p>
+</li>
+<li>
+<p>Η δομή του έργου και οι συμβάσεις κώδικα</p>
+</li>
+<li>
+<p>Οι βασικές εντολές (<code>./gradlew serve</code>, <code>./gradlew test</code>)</p>
+</li>
+<li>
+<p>Τα epics και το backlog του προϊόντος (προτεραιοποιημένα user stories)</p>
+</li>
+<li>
+<p>Τα διαγώνια κριτήρια ποιότητας (προσβασιμότητα, responsive, συμβατότητα)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Πάνω`bakery-plugin`, ο Κανόνας 0 είναι διαφορετικός:<strong>./gradlew -q publishToMavenLocal` υποχρεωτικό μετά από κάθε τροποποίηση του πηγαίου κώδικα</strong>. Επειδή η δοκιμή του plugin χωρίς την επαναδημοσίευση του τοπικού JAR με έκανε να χάσω μία ώρα αποσφαλμάτιζοντας κώδικα που δεν είχε ακόμα συσκευαστεί.</p>
+</div>
+<div class="paragraph">
+<p><strong>PROMPT_REPRISE.adoc</strong>-- Η αποστολή της τρέχουσας συνεδρίας. Ενημερώνεται στο τέλος κάθε συνεδρίας και περιλαμβάνει:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Ο αριθμός συνεδρίας και η προτεραιότητα της αποστολής</p>
+</li>
+<li>
+<p>Η σύνοψη της προηγούμενης συνεδρίας (αυτό που έγινε, αυτό που απομένει να γίνει)</p>
+</li>
+<li>
+<p>Τα κριτήρια αποδοχής της τρέχουσας συνεδρίας</p>
+</li>
+<li>
+<p>Οι συγκεκριμένες τεχνικές υπενθυμίσεις</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>.agents/INDEX.adoc</strong>-- Το σημείο εισόδου. Περιλαμβάνει μια σύνοψη των απόλυτων κανόνων, των πρόσφατων συνεδριών και κυρίως του<strong>χαρτοφυλάκιο έργων</strong>διαχειρίζονται με την ίδια μεθοδολογία. Μέχρι σήμερα, περιλαμβάνονται πέντε έργα:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">| magic-stick    | Session 23 | SCRIPT_VERIFICATION.adoc | 2026-04-27 |
+| bakery-gradle  | Session 11 | TEST_COVERAGE_ANALYSIS   | 2026-04-27 |
+| cheroliv.com   | Session 9  | TEST_COVERAGE_ANALYSIS   | 2026-04-27 |
+| plantuml-gradle| Session 133| TEST_COVERAGE_ANALYSIS   | 2026-04-23 |
+| jhipster-gradle-plugins | Session 1 | TEST_COVERAGE_ANALYSIS | 2026-04-28 |</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong><code>*_ESSENTIALS.adoc</code></strong>&#8201;&#8212;&#8201;Μια πρόσφατη προσθήκη (Session 109, plantuml-plugin) για περαιτέρω βελτιστοποίηση του Eager context. Αντί να φορτώνω 200 γραμμές επιχειρηματικού πλαισίου (business context) για το pool των API keys, φορτώνω 50 γραμμές με τα ουσιώδη, και οι υπόλοιπες 150 γραμμές παραμένουν σε LAZY εντός`*_REFERENCE.adoc`.</p>
+</div>
+<div class="paragraph">
+<p>Μετρημένο αποτέλεσμα: μετάβαση από<strong>~25k tokens EAGER σε ~10k tokens</strong>(κέρδος 60%). Ο πράκτορας δεν χρειάζεται πλέον ενεργοβόρα υπενθυμίσεις.</p>
+</div>
+<div class="sect3">
+<h4 id="_ο_κρίκος_που_λείπει_opencode_json">Ο Κρίκος που Λείπει: `opencode.json</h4>
+<div class="paragraph">
+<p>Πρέπει να σας εξομολογηθώ κάτι που σχεδόν ξέχασα να τεκμηριώσω. Πάνω από όλα αυτά τα αρχεία .adoc, υπάρχει ένα μικροσκοπικό αρχείο JSON χωρίς το οποίο τίποτα δεν λειτουργεί. Ονομάζεται`opencode.json`και έχει έξι γραμμές. Κυριολεκτικά έξι γραμμές.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENT.adoc"
+  ]
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Αυτό το αρχείο είναι αυτό που λέει στο Opencode: «Κατά την εκκίνηση, φόρτωσε`AGENT.adoc`αυτόματα. » Χωρίς αυτό, ο πράκτορας είναι μια λευκή σελίδα, ακριβώς όπως τον περιέγραφα στην αρχή του άρθρου. Με αυτό, ο πράκτορας έχει ήδη στα χέρια του τους απόλυτους κανόνες, την αρχιτεκτονική του έργου και τις βασικές εντολές — προτού καν πω γεια.</p>
+</div>
+<div class="paragraph">
+<p>Ανακάλυψα τη σημασία αυτού του αρχείου τυχαία. Στο`bakery-plugin`, δεν υπήρχε. Αναρωτιόμουν γιατί ο πράκτορας ήταν συστηματικά πιο «χαμένος» σε αυτό το έργο από ό,τι στα άλλα. Οι απόλυτοι κανόνες ήταν πράγματι στο`AGENT.adoc`— αλλά`AGENT.adoc`δεν φορτωνόταν ποτέ. Ο πράκτορας διάβαζε μόνο όσα του έλεγα να διαβάσει, χειροκίνητα, σε κάθε συνεδρία. Ήταν η συνεδρία 11 της`bakery-plugin`όταν συνειδητοποίησα την απουσία του`opencode.json`. Το δημιούργησα — και η συνεδρία 12 ξεκίνησε όπως οι άλλες.</p>
+</div>
+<div class="paragraph">
+<p>Αυτό το αρχείο είναι τόσο προφανές για μένα τώρα που δεν το σκεφτόμουν καν. Ένα κλασικό λάθος προγραμματιστή που γνωρίζει υπερβολικά καλά το εργαλείο του. Σήμερα, το δημιουργώ συστηματικά <strong>πριν</strong><code>AGENT.adoc</code>. Είναι ο πρώτος λίθος.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_η_δυαδικότητα_του_index_adoc">Η Δυαδικότητα του `INDEX.adoc</h4>
+<div class="paragraph">
+<p>Μια άλλη λεπτομέρεια που αξίζει να διευκρινιστεί:`INDEX.adoc`ζει στο`.agents/`— ένας φάκελος που παρουσίασα ως LAZY. Ωστόσο, τον καταγράφω ως EAGER σε όλους τους πίνακές μου. Υπάρχει μια προφανής αντίφαση εδώ.</p>
+</div>
+<div class="paragraph">
+<p>Η πραγματικότητα στο πεδίο: τα αρχεία`.agents/INDEX.adoc`φορτώνονται αυτόματα στην αρχή της συνεδρίας, όπως και`AGENT.adoc` et <code>PROMPT_REPRISE.adoc</code>. Είναι στο`.agents/`για λόγους οργάνωσης — ώστε να μην κατακλυβιστεί η ρίζα — αλλά η συμπεριφορά τους είναι EAGER.</p>
+</div>
+<div class="paragraph">
+<p>Πάνω`plantuml-plugin`, <code>INDEX.adoc`είναι 200 γραμμές και περιλαμβάνει τους <strong>πλήρεις</strong> απόλυτους κανόνες με το ιστορικό τους (τα μαθήματα από προηγούμενες συνεδρίες), τα EPICs με τα scores, και το χαρτοφυλάκιο έργων. Είναι το έγγραφο που συμβουλεύεται ο πράκτορας για να γνωρίζει «σε ποιο σημείο βρισκόμαστε». Στο`bakery-plugin</code>, έχει 150 γραμμές με το roadmap και τις πρόσφατες συνεδρίες.</p>
+</div>
+<div class="paragraph">
+<p>Η σκόπιμη πλεονασμία μεταξύ`AGENT.adoc` et <code>INDEX.adoc`μπορεί να sorpre ያስürπρει. Οι απόλυτοι κανόνες υπάρχουν και στα δύο. Γιατί; Επειδή εκπληρούν δύο διαφορετικούς ρόλους: στο`AGENT.adoc</code>, είναι <strong>επεξηγηματικές</strong> (το storytelling του κανόνα, το μάθημα που αποκτήθηκε) ; στο`INDEX.adoc`, είναι <strong>εκτελεστικές</strong> (ο καθαρός κανόνας, χωρίς αιτιολόγηση, για γρήγορη διαβουλευτική χρήση). Ο πράκτορας διαβάζει`AGENT.adoc`μία φορά για να <strong>καταλάβει</strong> ; ξαναδιαβάζει`INDEX.adoc`σε κάθε συνεδρία για <strong>εφαρμογή</strong>. Δύο χρήσεις, δύο μορφές.</p>
+</div>
+<div id="diag-dualite-agent-index" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-3b70fe0a82058109f9b78a6240690dcf.svg" alt="Σύγκριση μεταξύ του `AGENT.adoc` (αφηγηματικό) και του `INDEX.adoc` (εκτελεστικό)" width="1055" height="767">
+</div>
+</div>
+<div class="paragraph">
+<p>Αυτός ο σκόπιμος πλεονασμός είναι μια σχεδιαστική επιλογή. Καταναλώνει ~50 επιπλέον γραμμές tokens EAGER — αλλά εγγυάται ότι ο πράκτορας έχει πάντα τους κανόνες μπροστά του, συμπεριλαμβανομένου του συνοπτικού μορφότυπου που διευκολύνει την άμεση συμμόρφωση.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_τα_αρχεία_lazy_το_εγχειρίδιο_του_ιδιοκτήτη">Τα Αρχεία LAZY: Το Εγχειρίδιο του Ιδιοκτήτη</h3>
+<div class="paragraph">
+<p>Αυτά τα αρχεία βρίσκονται στο`.agents/`και διαβάζονται μόνο όταν ο πράκτορας τα χρειάζεται. Αποτελούν τον πραγματικό πλούτο της μεθόδου, καθώς συσσωρεύουν τη γνώση του έργου χωρίς να μολύνουν το τρέχον πλαίσιο.</p>
+</div>
+<div id="diag-agents-tree" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-ecce9dfd48a19510a77073af8c39a8c9.svg" alt="Πλήρης δομή καταλόγου .agents/" width="2951" height="514">
+</div>
+</div>
+<div class="paragraph">
+<p>Η παραπάνω ιεραρχία δείχνει την πραγματική δομή του φακέλου`.agents/<code>πάνω`plantuml-plugin</code>, το πιο ώριμο έργο. Σημειώστε το βάθος των τριών επιπέδων: αρχεία ρίζας (μεταδεδομένα), φάκελος`sessions/<code>(χρονολογικά αρχεία) και φάκελος`archives/</code>(συγκεντρώσεις και περιλήψεις). Αυτό το βάθος είναι που μετατρέπει τη διακυβέρνηση από ένα απλό αρχείο TODO σε μια<strong>πλήρης οργανωσιακή μνήμη</strong>.</p>
+</div>
+<div class="paragraph">
+<p><strong>.agents/sessions/{N}-{titre}.adoc</strong>-- Τα λεπτομερή αρχεία κάθε συνεδρίας. Αυτή τη στιγμή:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>plantuml-plugin</code> : <strong>133 αρχειοθετημένες συνεδρίες</strong>(από τη συνεδρία 1 έως την 133)</p>
+</li>
+<li>
+<p><code>bakery-plugin</code> : <strong>11 συνεδρίες</strong></p>
+</li>
+<li>
+<p><code>magic-stick</code> : <strong>23 συνεδρίες</strong></p>
+</li>
+<li>
+<p><code>cheroliv.com</code> : <strong>9 τυπικές συνεδρίες</strong>+ 7 συνεδρίες προ-συστήματος που ανακατασκευάστηκαν αναδρομικά</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Κάθε αρχείο περιέχει το πλήρες πλαίσιο της συνεδρίας, τις αποφάσεις που ελήφθησαν, τα προβλήματα που προέκυψαν και την επίλυσή τους, καθώς και τις εντολές που εκτελέστηκαν και το output τους.</p>
+</div>
+<div class="paragraph">
+<p><strong>.agents/SESSIONS_HISTORY.adoc</strong>-- Ένας ανακεφαλαιωτικός πίνακας όλων των συνεδριών με ένα σκορ. Παράδειγμα στο`cheroliv.com` :</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">| -6 | 2025-05 | chore | Initialisation projet Gradle/JBake | 7/10
+|  1 | 2026-04-25 | chore | Migration gouvernance agent | 8/10
+|  7 | 2026-04-27 | debug/fix | Correction publishSite | 9/10
+|  8 | 2026-04-27 | analyse | Analyse article 0108 | 7/10</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>.agents/COMPLETED_TASKS_ARCHIVE_{mois}.adoc</strong>-- Τα ολοκληρωμένα εργασίες αρχειοθετημένα ανά μήνα, ώστε να μην υπερφορτώνεται το ενεργό backlog. Όταν μια user story ολοκληρώνεται, μετακινείται εδώ. Το backlog παραμένει ευανάγνωστο: το πολύ 10 ενεργά αντικείμενα.</p>
+</div>
+<div class="paragraph">
+<p><strong>.agents/PROCEDURES.adoc</strong>-- Λεπτομερή πρότυπα της διαδικασίας λήξης συνεδρίας. Μακροσκελής, αλλά διαβάζεται μόνο μία φορά από τον πράκτορα όταν μαθαίνει τη μέθοδο. Στη συνέχεια, η διαδικασία γίνεται μηχανική.</p>
+</div>
+<div class="paragraph">
+<p><strong>.agents/AGENT_MODUS_OPERANDI.adoc</strong>-- Η πλήρης στρατηγική τεκμηρίωση. Σχετικά με`plantuml-plugin`, αυτό το αρχείο είναι<strong>900+ γραμμές</strong>και στην πραγματικότητα ονομάζεται`AGENT_METHODOLOGIES.adoc`— άλλαξα το όνομα μεταξύ της συγγραφής αυτού του άρθρου και της πραγματικής υλοποίησης. Αυτού του είδους η απόκλιση στην ονοματοδοσία είναι αναπόφευκτη σε ένα τεχνοπραξία σύστημα που εξελίσσεται. Το σημαντικό είναι η σύμβαση ονοματοδοσίας: εάν το αρχείο τεκμηριώνει τη <strong>μέθοδο</strong>, ξεκινά με`AGENT_`ή ένα ρητό πρόθεμα. Τεκμηριώνει τη μεθοδολογία Eager/Lazy, τα patterns που πρέπει να ακολουθηθούν, τα anti-patterns που πρέπει να αποφευχθούν. Είναι LAZY επειδή ένας πράκτορας δεν χρειάζεται να ξαναδιαβάσει ολόκληρη τη στρατηγική σε κάθε συνεδρία, παρά μόνο όταν υπάρχει ασάφεια.</p>
+</div>
+<div class="paragraph">
+<p><strong><code>*_REFERENCE.adoc</code></strong>&#8201;&#8212;&#8201;Οι τεχνικές αναφορές ειδικά για το έργο. Στα`magic-stick`, δύο πυκνά αρχεία LAZY:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>AB_PARTITION_REFERENCE.adoc</code>(147 γραμμές)&#8201;&#8212;&#8201;Αρχιτεκτονική διαμερισμού A/B GPT, scripts`update-system.sh`, εκτιμώμενα μεγέθη, μηχανισμός rollback</p>
+</li>
+<li>
+<p><code>BOOT_TEST_REFERENCE.adoc</code>(144 γραμμές)&#8201;&#8212;&#8201;Διαδικασία QEMU + VNC για τον έλεγχο του boot του ISO χωρίς φυσικό υλικό, checklist BIOS/UEFI, περιορισμοί CI/CD</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Πάνω`plantuml-plugin` :</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ARCHITECTURE.adoc</code>(134 γραμμές)&#8201;&#8212;&#8201;Δομή των 11 data classes, σημεία προσοχής (παγίδες προς αποφυγή), βελτιστοποιημένες εντολές ελέγχου</p>
+</li>
+<li>
+<p><code>API_KEY_POOL_REFERENCE.adoc</code>-- Πλήρεις λεπτομέρειες του pool κλειδιών (LAZY ενώ`ESSENTIALS`είναι EAGER)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_οι_εξειδικευμένοι_πράκτορες_μια_εικονική_ομάδα">Οι Εξειδικευμένοι Πράκτορες: Μια Εικονική Ομάδα</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Η διακυβέρνηση δεν περιορίζεται σε παθητικά αρχεία. Έχω τυποποιήσει ορισμένους<strong>ρόλοι εξειδικευμένων πρακτόρων</strong>σε ειδικά αρχεία LAZY, τα οποία ορίζουν τη προβλεπόμενη ροή εργασίας ανάλογα με τον τύπο της εργασίας.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+<col style="width: 6.25%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Πράκτορας</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Αρχείο</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ρόλος</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Έργο</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Προγραμματιστής</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CODER.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Υλοποίηση FTL/CSS/JS, σημασιολογικά tags, κριτήρια προσβασιμότητας</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cheroliv.com</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>SCRUM Master</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SCRUM_MASTER.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Σχεδιασμός US, ανάλυση σε υποεργασίες, εντοπισμός εξαρτήσεων</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cheroliv.com</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>PlantUML Designer</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PLANTUML_DESIGNER.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Δημιουργία διαγραμμάτων, σύνταξη PUML, ενσωμάτωση JBake</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cheroliv.com</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Το αρχείο`CODER.adoc`πάνω`cheroliv.com`περιέχει συγκεκριμένους κανόνες: <em>Ένας μόνο`&lt;h1&gt;`ανά σελίδα</em>, <em>Προσθήκη προ缀ου στα μονοπάτια με`${content.rootpath}`</em>, <em>Δήλωση γλώσσας`&lt;html lang="${content.lang!"fr"}"&gt;`</em>. Αυτές οι συμβάσεις, αφού γραφτούν μία φορά, τηρούνται αυτόματα από τον πράκτορα από τη συνεδρία 1.</p>
+</div>
+<div class="paragraph">
+<p>Το αρχείο`SCRUM_MASTER.adoc`επιβάλλει μια δομή παραδοτέου:<strong>Στόχος</strong>, <strong>Εργασίες</strong>(ταξινομημένες με ανάθεση),<strong>Κριτήρια αποδοχής</strong>, <strong>Κίνδυνοι</strong>. Όταν ζητώ ένα σχέδιο δράσης, ο πράκτορας παράγει αυτή τη δομή χωρίς να το έχω ζητήσει. Η διακυβέρνηση<strong>πρόγραμμα</strong>ο πράκτορας.</p>
+</div>
+<div class="sect3">
+<h4 id="_όταν_οι_εξειδικευμένοι_πράκτορες_γίνονται_απαραίτητοι">Όταν οι Εξειδικευμένοι Πράκτορες Γίνονται Απαραίτητοι</h4>
+<div class="paragraph">
+<p>Η δημιουργία εξειδικευμένων πρακτόρων ακολουθεί μια φυσική καμπύλη. Στην αρχή ενός έργου, δεν τους χρειάζεστε —`AGENT.adoc`είναι υπεραρκετό. Όταν όμως το project μεγαλώνει (ας λέμε, πάνω από 20 sessions), δύο σήματα πρέπει να σας προβληματίσουν:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Ο πράκτορας αναμιγνύει τις συμβάσεις δύο διαφορετικών τομέων (π.χ. σύνταξη PlantUML και κανόνες CSS)</p>
+</li>
+<li>
+<p>Περνάτε περισσότερο χρόνο διορθώνοντας τον πράκτορα σχετικά με συμβάσεις που του έχετε ήδη εξηγήσει 5 φορές</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Σε`cheroliv.com`, συνέβη στη συνεδρία&#8230;&#8203; 1. Ναι, από την αρχή. Επειδή αυτό το έργο είναι ένας ιστότοπος με τρεις γλώσσες (FTL, CSS, JS), περιεχόμενο AsciiDoc και διαγράμματα PlantUML — τρεις τομείς που δεν έχουν καμία σχέση μεταξύ τους. Ο πράκτορας CODER πρέπει να γνωρίζει τα μεγέθη γραμματοσειράς και τα media queries ; ο πράκτορας PLANTUML_DESIGNER πρέπει να γνωρίζει τη σύνταξη`@startuml`Χωρίς διαχωρισμό, ο πράκτορας CODER μου πρότεινε διαγράμματα, και το αντίστροφο. Χάος.</p>
+</div>
+<div class="paragraph">
+<p>Στον`jhipster-gradle-plugins`, δημιούργησα δύο εξειδικευμένους πράκτορες προσαρμοσμένους για την ανάπτυξη plugins του Gradle:`PLUGIN_DEVELOPER.adoc` et <code>BACKLOG_MANAGER.adoc</code>. Το πρώτο κωδικοποιεί όλες τις συμβάσεις Kotlin/Gradle (όχι`!!<code>, data classes για τα μοντέλα,</code>@TaskAction`για τις εργασίες). Ο δεύτερος γνωρίζει ότι`persistence`πρέπει να είναι σταθερό πριν από το ότι`assistant`δεν ξεκινά την ανάπτυξή του — μια κρίσιμη εξαρτησία σε ένα mono-repo.</p>
+</div>
+<div class="paragraph">
+<p>Το λάθος που δεν πρέπει να γίνει: η δημιουργία υπερβολικά πολλών πρακτόρων πολύ νωρίς.`plantuml-plugin`περιμένει τη συνεδρία 108 πριν τυπικοποιήσει έναν εξειδικευμένο πράκτορα για το pool των API keys. Πριν από αυτό, το επιχειρησιακό πλαίσιο χωρούσε σε`AGENT.adoc`Ο εμπειρικός κανόνας: ένας εξειδικευμένος πράκτορας δικαιολογείται όταν ο επιχειρηματικός του τομέας υπερβαίνει τις 100 γραμμές τεκμηρίωσης.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_σύμβαση_ονοματολογίας_συνεδριών">Σύμβαση Ονοματολογίας Συνεδριών</h4>
+<div class="paragraph">
+<p>Μια λεπτομέρεια που φαίνεται ασήμαντη, αλλά γίνεται κρίσιμη όταν φτάνουμε τις 100 συνεδρίες. Πώς να ονομάσουμε τα αρχεία αρχείου;</p>
+</div>
+<div class="paragraph">
+<p>Έμαθα με τον δύσκολο τρόπο ότι μια σύμβαση είναι απαραίτητη — τέσσερα έργα, τέσσερα διαφορετικά φορμάτ στην αρχή, και δεν ήμουν πια οργανωμένος. Σήμερα, η σύμβαση που έχω σταθεροποιήσει είναι:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">{N}-{type}-{sujet-kebab-case}.adoc</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Συγκεκριμένα παραδείγματα:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>1-chore-migration-gouvernance-agent.adoc</code>— συνεδρία 1, τύπος chore</p>
+</li>
+<li>
+<p><code>10-solidification-tests.adoc</code>— συνεδρία 10, χωρίς ρητό τύπο (το υποκείμενο αρκεί)</p>
+</li>
+<li>
+<p><code>036-debug-graphify-symlink-epic9.adoc</code>— συνεδρία 36 με αριθμό 3 ψηφίων για τη ταξινόμηση</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Ο αριθμός συνεδρίας είναι το κύριο κριτήριο ταξινόμησης. Τα έργα που χρησιμοποιούν αριθμούς τριών ψηφίων (001, 036, 133) αποφεύγουν τα προβλήματα λεξικογραφικής ταξινόμησης όταν ξεπερνάμε το 99. Αυτό είναι που χρησιμοποιώ πλέον στο`magic-stick` : <code>001-init-projet.adoc</code>, <code>036-debug-graphify-symlink-epic9.adoc</code>.</p>
+</div>
+<div class="paragraph">
+<p>Ο τύπος είναι προαιρετικός και προκύπτει από τις λέξεις-κλειδιά της συνεδρίας (debug, feature, refactor, docs, chore, test). Το θέμα σε kebab-case είναι το πιο σημαντικό μέρος: πρέπει να επιτρέπει την εύρεση μιας συνεδρίας χωρίς να ανοίξει το αρχείο. Αν αναρωτιέστε «ποια ήταν η συνεδρία όπου διορθώσαμε το timeout των integration tests;», η απάντηση είναι`124-fix-timeout-integration-test.adoc`.</p>
+</div>
+<div class="paragraph">
+<p>Για τις ανακατασκευασμένες ιστορικές συνεδρίες (έργα που δημιουργήθηκαν πριν από τη διακυβέρνηση), χρησιμοποιώ αρνητικούς αριθμούς. Στο`cheroliv.com`, οι συνεδρίες -6 έως 0 καλύπτουν όλο το προ-διακυβερνητικό ιστορικό του έργου. Και για τις «μη τεκμηριωμένες» ή χαμένες συνεδρίες, δημιουργώ μια εγγραφή στο`SESSIONS_HISTORY.adoc`χωρίς αντίστοχο αρχείο, με ένα σκορ`?`. Είναι πιο ειλικρινές από το να προσποιείσαι.</p>
+</div>
+<div id="diag-naming-convention" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-c90f33eeac0725622013f0161afde522.svg" alt="Δέντρο απόφασης για την ονοματοδοσία των αρχείων συνεδρίας" width="788" height="940">
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_test_coverage_analysis_adoc_το_βήμα_5_αναλυτικά">TEST_COVERAGE_ANALYSIS.adoc` — Το Βήμα 5 Αναλυτικά</h4>
+<div class="paragraph">
+<p>Το βήμα 5 της διαδικασίας λήξης συνεδρίας είναι το πιο μυστηριώδες. Λέει «Ενημέρωση`TEST_COVERAGE_ANALYSIS.adoc`αν έχουν προστεθεί ή τροποποιηθεί τεστ. » Αλλά πώς μοιάζει αυτό το αρχείο;</p>
+</div>
+<div class="paragraph">
+<p>Σε`plantuml-plugin`, εξελίχθηκε από λίγες γραμμές σε μια πλήρη δομή. Ορίστε η σταθεροποιημένη μορφή του:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">= Analyse de Couverture de Tests
+
+== Suivi des Tests
+|===
+| Classe de test | Type | Tests | Statut | Dernière MAJ
+| PlantumlServiceTest | unit | 45/45 | ✅ PASS | 2026-04-23
+| ApiKeyPoolTest | integration | 15/15 | ✅ PASS | 2026-04-20
+|===
+
+== Historique par Session
+| Session | Tests ajoutés | Tests modifiés | Couverture
+| 133     | 0             | 2              | 100%
+| 132     | 5             | 0              | 100%
+|===</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Το ενδιαφέρον δεν είναι το ίδιο το αρχείο — είναι η υποχρέωση να <strong>σημειώνεται</strong> τι άλλαξε. Χωρίς αυτό το βήμα, μετά από 50 συνεδρίες, δεν γνωρίζετε πλέον ποια τεστ καλύπτουν τι. Ούτε ο agent. Το αρχείο γίνεται η μοναδική πηγή αλήθειας για την κάλυψη των τεστ του έργου.</p>
+</div>
+<div class="paragraph">
+<p>Για τα έργα χωρίς παραδοσιακά τεστ (όπως`magic-stick`που δοκιμάζει bash scripts), το βήμα 5 αντικαθίσταται από`SCRIPT_VERIFICATION.adoc`Ο μηχανισμός είναι ο ίδιος: ένα αρχείο που παρακολουθεί την κατάσταση επικύρωσης των σεναρίων. Προσαρμόστε το βήμα 5 στο έργό σας, αλλά μην το παραλείψετε ποτέ. Είναι το δίχτυ ασφαλείας που εμποδίζει την αθόρυβη παλινδρόμηση.</p>
+</div>
+<div class="paragraph">
+<p>Αν το έργο σας δεν έχει <strong>κανένα</strong> τεστ — ούτε μονάδας, ούτε λειτουργικό, ούτε σενάριο — δημιουργήστε ταυτόχρως το κενό αρχείο με μια ενότητα «Προς υλοποίηση: ορισμός στρατηγικής ελέγχου». Είναι ένας σελιδοδείκτης που θα υπενθυμίσει στον μελλοντικό σας εαυτό ότι αυτό το θέμα δεν έχει διευθετηθεί.</p>
+</div>
+<div id="diag-session-flow" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-7e04a4a62f0c7656ec2ab1880e882b97.svg" alt="Ροή μιας τυπικής συνεδρίας με Eager/Lazy και agents" width="804" height="901">
+</div>
+</div>
+<div class="paragraph">
+<p>Το παραπάνω διάγραμμα δείχνει τον πλήρη κύκλο ζωής μιας συνεδρίας. Το κλειδί είναι η διακλάδωση μετά τη φόρτωση EAGER: είτε η αποστολή είναι αρκετά σαφής για άμεση εκτέλεση (80% των περιπτώσεων), είτε ο agent φορτώνει LAZY για να επιλύσει μια ασάφεια (20% των περιπτώσεων). Αυτή η διάκριση είναι που εξοικονομεί tokens.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_η_διαδικασία_λήξης_συνεδρίας_ο_χρυσός_κανόνας">Η Διαδικασία Λήξης Συνεδρίας: Ο Χρυσός Κανόνας</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_γιατί_είναι_απαραίτητη">Γιατί είναι απαραίτητη</h3>
+<div class="paragraph">
+<p>Χωρίς αυτή τη διαδικασία, η στρατηγική Eager/Lazy δεν εξυπηρετεί σε τίποτα. Αυτή είναι που μετατρέπει την εργασία της συνεδρίας σε μόνιμη πληροφορία. Εκτελείται<strong>κατόπιν ρητής yêu request του χρήστη</strong>(λέξεις-κλειδιά: "τέλος συνεδρίας", "αποσύνδεση", κλπ.), και είναι<strong>υποχρεωτικό</strong>-- καμία εξαίρεση, καμία παράλειψη.</p>
+</div>
+<div class="paragraph">
+<p>Το αρχείο`SESSION_CHECKLIST.adoc`ορίζει μετρήσεις ιδανικής συνεδρίας:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Διάρκεια: 15-30 λεπτά</p>
+</li>
+<li>
+<p>Τροποποιημένα αρχεία: το πολύ 1-3</p>
+</li>
+<li>
+<p>Ανταλλαγές LLM: 5-10 μηνύματα</p>
+</li>
+<li>
+<p>Πλαίσιο tokens: &lt; 50k</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Και σημάδια ότι πρέπει να αλλάξετε συνεδρία: <em>Το LLM επαναλαμβάνει σφάλματα που έχουν ήδη διορθωθεί</em>, <em>Περισσότερα από 3 αρχεία τροποποιημένα παράλληλα</em>, <em>Συνομιλία &gt; 50 μηνύματα</em>. Ο χρυσός κανόνας:<strong>Είναι προτιμότερο 5 συνεδρίες των 20 λεπτών παρά μία συνεδρία 2 ωρών με debugging chaos.</strong></p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_η_ροή_των_6_βημάτων_σιωπηλά">Η Ροή των 6 Βημάτων (Σιωπηλά)</h3>
+<div id="diag-end-session-flow" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-8e823fe7fd677030747b116a803170d4.svg" alt="Ροή της διαδικασίας λήξης συνεδρίας" width="447" height="802">
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_τα_αποτελέσματα_150_συνεδριών">Τα Αποτελέσματα 150+ Συνεδριών</h3>
+<div class="paragraph">
+<p>Ιδού το αποτέλεσμα αυτής της διαδικασίας εφαρμοσμένης συστηματικά στα τέσσερα έργα μου:</p>
+</div>
+<div class="paragraph">
+<p><strong>plantuml-plugin</strong> :</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>133 συνεδρίες</strong>από την αρχή του έργου</p>
+</li>
+<li>
+<p><strong>240/240 τεστ ΠΕΡΑΣΑΝ</strong>(100% κάλυψη)&#8201;&#8212;&#8201;EPICs 1-7 ολοκληρώθηκαν</p>
+</li>
+<li>
+<p><strong>57 σενάρια Cucumber BDD</strong>εγκριμένοι</p>
+</li>
+<li>
+<p>Κανόνας ασφαλείας για τα αρχεία ρυθμίσεων που προέκυψε από ένα πραγματικό σφάλμα (Session 2 bakery-plugin)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>bakery-plugin</strong> :</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>11 συνεδρίες</strong>σε δύο εβδομάδες</p>
+</li>
+<li>
+<p>Η μετάβασις Supabase → Firebase ολοκληρώθηκε (9 διορθωμένα τεστ)</p>
+</li>
+<li>
+<p>EPIC 6 (publishProfile) λειτουργικό σε παραγωγή</p>
+</li>
+<li>
+<p>Δημιουργήθηκε ο Κανόνας 0:`publishToMavenLocal`υποχρεωτικό μετά από κάθε τροποποίηση</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>μαγικό ραβδί</strong> :</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>23 συνεδρίες</strong>για την κατασκευή ενός συστήματος live Xubuntu με διαμέρισμα A/B</p>
+</li>
+<li>
+<p>Πρώτο ISO που δημιουργήθηκε στη συνεδρία 10</p>
+</li>
+<li>
+<p>Τυποποιημένα τεστ boot QEMU + VNC (τεκμηρίωση LAZY 144 γραμμών)</p>
+</li>
+<li>
+<p>Λειτουργικό CI/CD SourceForge</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>cheroliv.com</strong> :</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>9 τυπικές συνεδρίες</strong>+ ανακατασκευή 7 συνεδριών προ-συστήματος</p>
+</li>
+<li>
+<p>Δημοσιεύθηκε το Άρθρο 0101 (OpenCode PATH)</p>
+</li>
+<li>
+<p>Άρθρο 0108 (αυτό) ξαναγράφεται μετά από ανάλυση των ελλείψεών του</p>
+</li>
+<li>
+<p>Πλήρης διακυβέρνηση μεταφερμένη από Markdown σε AsciiDoc</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_η_τελική_λίστα_ελέγχου">Η Τελική Λίστα Ελέγχου</h3>
+<div class="paragraph">
+<p>Μετά την αθόρυβη εκτέλεση των 6 βημάτων, ο πράκτορας πρέπει να εμφανίσει μια λίστα ελέγχου επιβεβαίωσης:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">✅ Procédure de fin de session exécutée
+📋 Checklist :
+[✅] 1. Archive session N créée
+[✅] 2. PROMPT_REPRISE.adoc mis à jour pour session N+1
+[✅] 3. SESSIONS_HISTORY.adoc mis à jour
+[✅] 4. INDEX.adoc mis à jour
+[✅] 5. TEST_COVERAGE_ANALYSIS.adoc mis à jour (si applicable)
+[✅] 6. COMPLETED_TASKS_ARCHIVE.adoc mis à jour</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Απόλυτος κανόνας</strong>: κανένα βήμα δεν μπορεί να επισημανθεί`[✅]`εάν το αρχείο δεν έχει τροποποιηθεί και επαληθευτεί πραγματικά.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_ο_οδηγός_του_bootstrap_ημέρα_1_συνεδρία_0">Ο Οδηγός του Bootstrap: Ημέρα 1, Συνεδρία 0</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Πεισθήκατε από τη μέθοδο. Θέλετε να την εφαρμόσετε σε ένα νέο έργο. Από πού να ξεκινήσετε;</p>
+</div>
+<div class="paragraph">
+<p>Έζησα αυτή τη στιγμή στις 28 Απριλίου 2026. Ανοίγω το Opencode στο`jhipster-gradle-plugins`, το mono-repo μου με δύο Gradle plugins για το JHipster. Είναι ένα έργο που υπάρχει ήδη — ο κώδικας είναι εκεί, τα Gradle tasks λειτουργούν. Αλλά η διακυβέρνηση του agent; Μηδέν. Λευκή σελίδα. Σαν`plantuml-plugin`στην 1η συνεδρία του, πριν από μήνες.</p>
+</div>
+<div class="paragraph">
+<p>Αυτή είναι η ακριβής διαδικασία που ακολούθησα και θα ακολουθήσω για κάθε νέο έργο. Προσέξτε προσεκτικά τη σειρά — είναι σημαντική.</p>
+</div>
+<div id="diag-bootstrap" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-eae1ad6435a9ed6c81626e0e4de8b439.svg" alt="Ροή bootstrap σε 6 βήματα για την αρχικοποίηση της διακυβέρνησης agent σε ένα νέο project" width="541" height="872">
+</div>
+</div>
+<div class="sect2">
+<h3 id="_βήμα_0_δημιουργία_opencode_json">Βήμα 0: Δημιουργία `opencode.json</h3>
+<div class="paragraph">
+<p>Αυτό είναι το πρώτο αρχείο. Όχι`AGENT.adoc`, όχι`INDEX.adoc`. <code>opencode.json`πρώτα, για έναν απλό λόγο: αν δημιουργήσετε`AGENT.adoc`πρώτον, θα ξεχάσετε να δημιουργήσετε τη γέφυρα που το φορτώνει αυτόματα. Το έκανα στο`bakery-plugin</code>, ξέρω για τι μιλάω.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_βήμα_1_δημιουργία_των_φακέλων">Βήμα 1: Δημιουργία των Φακέλων</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mkdir -p .agents/sessions .agents/archives</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Δύο κενόι φάκελοι.<code>sessions/`θα λάβει τα αρχεία κάθε συνεδρίας.`archives/`θα λαμβάνει τα μηνιαία `COMPLETED_TASKS_ARCHIVE</code>. Αυτοί οι φάκελοι πρέπει να υπάρχουν <strong>πριν</strong> ο πράκτορας χρειαστεί να γράψει σε αυτούς. Ένας πράκτορας που πρέπει να δημιουργήσει τον φάκελο ΚΑΙ το αρχείο ταυτόχρονα, είναι ένας πράκτορας που μπορεί να αποτύχει σιωπηλά.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_βήμα_2_δημιουργία_agent_adoc_το_κύριο_αρχείο">Βήμα 2: Δημιουργία <code>AGENT.adoc</code> — Το Κύριο Αρχείο</h3>
+<div class="paragraph">
+<p>Ελάχιστη δομή για την πρώτη έκδοση (θα μεγαλώσει):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">= {NOM_PROJET} — Directives Agent
+
+[CAUTION]</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>ΥΠΟΧΡΕΩΤΙΚΗ ΣΤΑΣΙΜΙΑ</strong>πριν από το rm, Write, διαγραφή :</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>ΔΙΑΒΑΣΤΕ ολόκληρο το αρχείο</p>
+</li>
+<li>
+<p>ΕΛΕΓΧΟΣ git ls-files</p>
+</li>
+<li>
+<p>ΑΙΤΗΣΗ επιβεβαίωσης</p>
+</li>
+<li>
+<p>ΑΝΑΜΟΝΗ για "oui</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_έργο">Έργο</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>Όνομα</strong>: &#8230;&#8203; <strong>Στοίβα</strong>: &#8230;&#8203; <strong>Τεκμηρίωση</strong>: AsciiDoc</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_απόλυτοι_κανόνες">Απόλυτοι Κανόνες</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_0_περιβαλλον_αναπτυξησ">0. ΠΕΡΙΒΑΛΛΟΝ ΑΝΑΠΤΥΞΗΣ</h3>
+<div class="paragraph">
+<p>Απαραίτητες εντολές&#8230;&#8203;</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_1_commitsgit">1. COMMITS/GIT</h3>
+<div class="paragraph">
+<p>Απαγορεύεται αυστηρά&#8230;&#8203;</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_1b_αρχεια_ρυθμισεων_απολυτοσ_κανονασ_ασφαλειασ">1b. ΑΡΧΕΙΑ ΡΥΘΜΙΣΕΩΝ — ΑΠΟΛΥΤΟΣ ΚΑΝΟΝΑΣ ΑΣΦΑΛΕΙΑΣ</h3>
+<div class="paragraph">
+<p>Ποτέ μην αντικαθιστάτε&#8230;&#8203;</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_2_ελεγχοι_στο_τελοσ_τησ_συνεδριασ">2. ΕΛΕΓΧΟΙ ΣΤΟ ΤΕΛΟΣ ΤΗΣ ΣΥΝΕΔΡΙΑΣ</h3>
+<div class="paragraph">
+<p>Αυστηρά απαγορεύεται&#8230;&#8203;</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_3_διαδικασια_ληξησ_συνεδριασ">3. ΔΙΑΔΙΚΑΣΙΑ ΛΗΞΗΣ ΣΥΝΕΔΡΙΑΣ</h3>
+<div class="paragraph">
+<p>Τα 6 υποχρεωτικά βήματα&#8230;&#8203;</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_διαχείριση_πλαισίου_context_management_lazyeager">Διαχείριση Πλαισίου (Context Management) — LAZY/EAGER</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Αρχεία EAGER / Αρχεία LAZY&#8230;&#8203;</p>
+</div>
+<div class="paragraph">
+<p>Αυτό το ελάχιστο πρότυπο επιτρέπει στον πράκτορα να ξεκινήσει. Η πλούσια έκδοση — με τη δομή του έργου, τα βασικά συστατικά, τα EPICs, το backlog — θα έρθει στη συνεδρία 1, όταν ο πράκτορας θα έχει ήδη τους βασικούς κανόνες στα χέρια του και θα μπορεί να σας βοηθήσει να εμπλουτίσετε το έγγραφο.</p>
+</div>
+<div class="sect2">
+<h3 id="_βήμα_3_δημιουργία_του_prompt_reprise_adoc_η_αποστολή_συνεδρία_1">Βήμα 3: Δημιουργία του <code>PROMPT_REPRISE.adoc</code> — Η Αποστολή Συνεδρία 1</h3>
+<div class="paragraph">
+<p>Ένα αρχείο που αναφέρει ρητά: «Αυτή είναι η συνεδρία 1, η αποστολή πρόκειται να οριστεί». Μέγιστο 70 γραμμές, με μια ενότητα Session 0 (σύνοψη του bootstrap) και μια ενότητα Session 1 (προτεραιότητες προς καθορισμό με τον χρήστη).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_βήμα_4_δημιουργία_του_agentsindex_adoc_το_σημείο_εισόδου">Βήμα 4: Δημιουργία του <code>.agents/INDEX.adoc</code> — Το Σημείο Εισόδου</h3>
+<div class="paragraph">
+<p>Το αρχείο που θα περιέχει τους απόλυτους κανόνες (εκτελεστική έκδοση) και τον πίνακα των συνεδριών. Για το bootstrap, παραθέτει τους κανόνες 0 έως 3 στη συνοπτική τους μορφή, το χαρτοφυλάκιο έργων (συμπεριλαμβανομένου του νέου έργου με ένα emoji 🆕), και το κενό οδικό χάρτη έτοιμο για συμπλήρωση.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_βήμα_5_δημιουργία_των_δομικών_αρχείων_lazy">Βήμα 5: Δημιουργία των Δομικών Αρχείων LAZY</h3>
+<div class="paragraph">
+<p>Με τη σειρά:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>.agents/SESSIONS_HISTORY.adoc</code>— ένας πίνακας μόνο με τη συνεδρία 0</p>
+</li>
+<li>
+<p><code>.agents/SESSION_CHECKLIST.adoc</code>— το πρότυπο «Πότε να αλλάξετε συνεδρία</p>
+</li>
+<li>
+<p><code>.agents/PROCEDURES.adoc</code>— η πλήρης διαδικασία των 6 βημάτων + EAGER/LAZY</p>
+</li>
+<li>
+<p><code>.agents/AGENT_SESSION_MANAGER.adoc</code>— το πρότυπο αρχείου</p>
+</li>
+<li>
+<p><code>.agents/TEST_COVERAGE_ANALYSIS.adoc</code>— ο πίνακας παρακολούθησης ελέγχων, κενός στην αρχή</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Εάν το έργο σας έχει έναν σύνθετο επιχειρηματικό τομέα (όπως`jhipster-gradle-plugins`με το mono-repo του persistence/assistant), δημιουργήστε τους εξειδικευμένους agents τώρα:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>.agents/PLUGIN_DEVELOPER.adoc</code>— οι συμβάσεις κώδικα και το boundary εξαρτήσεων (εάν πρόκειται για plugin)</p>
+</li>
+<li>
+<p><code>.agents/BACKLOG_MANAGER.adoc</code>— η δομή σχεδιασμού και οι εντοπισμένοι κίνδυνοι</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Μην δημιουργείτε πράκτορες που δεν θα χρησιμοποιήσετε. Ένας πράκτορας χωρίς συγκεκριμένες συμβάσεις προς κωδικοποίηση είναι ένα νεκρό αρχείο που μολύνει`.agents/`.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_βήμα_6_προσθήκη_του_project_στο_χαρτοφυλάκιο_ολων_των_projects">Βήμα 6: Προσθήκη του Project στο Χαρτοφυλάκιο ΟΛΩΝ των Projects</h3>
+<div class="paragraph">
+<p>Είναι το βήμα που ξεχνάμε συστηματικά. Κάθε`INDEX.adoc`κάθε εγχειρίδιο κάθε έργου περιλαμβάνει έναν πίνακα «Χαρτοφυλάκιο Έργων» που καταγράφει ΟΛΑ τα έργα με την ίδια μεθοδολογία. Όταν δημιουργείτε ένα νέο έργο, πρέπει να:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Προσθήκη γραμμής στο χαρτοφυλάκιο του νέου έργου (λογική)</p>
+</li>
+<li>
+<p>Προσθήκη μιας γραμμής στο χαρτοφυλάκιο ΟΛΩΝ των υφιστάμενων έργων — ναι, όλων</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Στα τέσσερα (πλέον πέντε) project μου, αυτό σημαίνει να ανοίξω τα`INDEX.adoc` de <code>magic-stick</code>, <code>bakery-gradle</code>, <code>cheroliv.com</code>, <code>plantuml-gradle`και να προσθέσετε τη γραμμή`jhipster-gradle-plugins | Session 1 | &#8230;&#8203; | 2026-04-28 🆕</code>.</p>
+</div>
+<div class="paragraph">
+<p>Είναι tedious. Είναι χειροκίνητο. Είναι επίσης ο μόνος τρόπος για να διασφαλιστεί ότι, ανεξάρτητα από το έργο στο οποίο εργάζεστε, ο agent γνωρίζει ποια άλλα έργα υπάρχουν και ποια είναι η κατάστασή τους. Στη συνεδρία 012 του`magic-stick`, ο πράκτορας εντόπισε δύο ασυνέπειες στο χαρτοφυλάκιο —<code>bakery-gradle`είχε το `COMPLETED_TASKS_ARCHIVE</code> του με καθυστέρηση, και`plantuml-gradle`υπήρχε μια απόκλιση μεταξύ της τεκμηρίωσης της διαδικασίας του (5 βήματα) και του INDEX του (6 βήματα). Χωρίς αυτόν τον διαγώνιο πίνακα, αυτές οι ασυνέπειες θα παρέμεναν αόρατες.</p>
+</div>
+<div id="diag-portfolio-graph" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-11bc1a8b70a875f93ef2d3aaed73980c.svg" alt="Γράφημα χαρτοφυλακίου έργων — διασταυρώσεις αναφορών μεταξύ INDEX.adoc" width="1667" height="973">
+</div>
+</div>
+<div class="paragraph">
+<p>Σας ακούω από εδώ: «Αλλά αυτό είναι διπλασιασμός!» Ναι. Είναι σκόπιμος διπλασιασμός. Κάθε`INDEX.adoc`είναι αυτόνομο. Εάν ανοίξετε μια συνεδρία στο`magic-stick`, ο πράκτορας πρέπει να γνωρίζει ότι`plantuml-gradle`είναι στη συνεδρία 133 χωρίς να χρειάζεται να ανοίξει ένα αρχείο σε άλλον κατάλογο. Είναι το τίμημα της ανεξαρτησίας μεταξύ των έργων — και αυτό είναι 5 γραμμές ανά χαρτοφυλάκιο.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_τι_κοστίζει_το_bootstrap">Τι κοστίζει το Bootstrap</h3>
+<div class="paragraph">
+<p>Όλα αυτά παίρνουν 20 λεπτά. Είκοσι λεπτά μία φορά, για να μην χάνετε ξανά είκοσι λεπτά στην αρχή κάθε συνεδρίας. Το ROI είναι άμεσο: από τη συνεδρία 2, ο πράκτορας συνεχίζει από εκεί που αφήσατε τη συνεδρία 1.</p>
+</div>
+<div class="paragraph">
+<p>Πάνω`jhipster-gradle-plugins`, αυτό το bootstrap μου πήρε ακριβώς 18 λεπτά — από`mkdir .agents/<code>στο τελευταίο`INDEX.adoc`ενημερώθηκε στο χαρτοφυλάκιο του`magic-stick</code>. Η συνεδρία 1, που θα ακολουθήσει, θα ξεκινήσει με έναν πράκτορα που γνωρίζει ήδη τη δομή του mono-repo, τις εντολές Gradle και το κρίσιμο boundary μεταξύ`persistence/<code>(ελαφρύς) και`assistant/</code>(βαρύς). Είκοσι λεπτά που αξίστηκαν.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_τα_4_πλέον_5_έργα_5_διακυβερνήσεις_1_μέθοδος">Τα 4 (πλέον 5) Έργα, 5 Διακυβερνήσεις, 1 Μέθοδος</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Το σύστημα Eager/Lazy δεν είναι ένα boilerplate που έγινε copy-paste. Κάθε έργο έχει προσαρμόσει τη μέθοδο στις δικές του ιδιαιτερότητες.</p>
+</div>
+<div class="sect2">
+<h3 id="_cheroliv_com_ο_προσωπικός_ιστότοπος">cheroliv.com : Ο Προσωπικός Ιστότοπος</h3>
+<div class="paragraph">
+<p><strong>Ειδικότητα</strong>: Συντακτικό περιεχόμενο, προσβασιμότητα WCAG 2.1 AA, στατικό JBake. <strong>Προσαρμογή</strong>: Έξι προτεραιοποιημένα epics (P0-P4), εξειδικευμένοι πράκτορες (CODER, SCRUM_MASTER, PLANTUML_DESIGNER), διαγώνια κριτήρια αποδοχής για την προσβασιμότητα. <strong>Εμβληματικός κανόνας</strong> : `./gradlew serve`υποχρεωτικό, αυστηρή απαγόρευση του script`jbake.sh`εξωτερική.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_bakery_gradle_το_plugin_multi_purpose">bakery-gradle : Το Plugin Multi-Purpose</h3>
+<div class="paragraph">
+<p><strong>Ειδικότητα</strong>: Plugin Gradle με εργασίες δημοσίευσης, δημιουργία κώδικα Firebase, parsing YAML. <strong>Προσαρμογή</strong>: Κανόνας 0 (publishToMavenLocal), κανόνας ασφαλείας σχετικά με τα αρχεία ρυθμίσεων που ενισχύθηκε μετά το περιστατικό του`site.yml`, EPIC 9 και 10 σχετικά με τη ρύθμιση πολλαπλών αρχείων. <strong>Εμβληματικός κανόνας</strong> : `publishToMavenLocal`μετά από κάθε τροποποίηση του πηγαίου κώδικα του πρόσθετου.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_plantuml_gradle_το_plugin_ia">plantuml-gradle : Το Plugin IA</h3>
+<div class="paragraph">
+<p><strong>Ειδικότητα</strong>: Ενοποίηση LangChain4j, δημιουργία διαγραμμάτων PlantUML μέσω LLM, δοκιμές με κλειδιά API cloud. <strong>Προσαρμογή</strong>: Τεκμηρίωση LAZY dense (ARCHITECTURE, API_KEY_POOL_REFERENCE, DATASET_FINETUNING), αριθμημένα EPICs (1-11 ολοκληρωμένα, 107+ σε εξέλιξη), βελτιστοποιημένος διαχωρισμός EAGER/LAZY (κέρδος 60% tokens). <strong>Εμβληματικός κανόνας</strong>: Αρχεία`*_ESSENTIALS.adoc`(50 γραμμές) vs`*_REFERENCE.adoc`(απεριόριστο) για το pool κλειδιών API.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_magic_stick_το_live_σύστημα">magic-stick : Το Live Σύστημα</h3>
+<div class="paragraph">
+<p><strong>Ειδικότητα</strong>: Δημιουργία live Linux ISO (Xubuntu), διαμερισμός GPT A/B, CI/CD με SourceForge. <strong>Προσαρμογή</strong>: Πολύπλοκες τεχνικές αναφορές LAZY (AB_PARTITION, BOOT_TEST), SCRIPT_VERIFICATION.adoc ως συγκεκριμένο βήμα 5 (όχι παραδοσιακοί έλεγχοι, αλλά επαλήθευση σελいだриев bash). <strong>Εμβληματικός κανόνας</strong> : <code>isoTestAB`παραλείφθηκε στο CI (μη προνομιούχα runners), τεστ προορισμένα για τοπικά περιβάλλοντα με Docker</code>--privileged`.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_απόλυτοι_διαγωνιακοί_κανόνες">Απόλυτοι Διαγωνιακοί Κανόνες</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ορισμένοι κρίσιμοι κανόνες που εμφανίζονται στο αρχείο`AGENT.adoc`Eager και εφαρμόζονται σε όλες τις συνεδρίες σε όλα τα έργα:</p>
+</div>
+<div class="paragraph">
+<p><strong>Περιβάλλον ανάπτυξης</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>✅ Χρησιμοποιήστε την εντολή του έργου (<code>./gradlew serve</code>, <code>./gradlew functionalTest</code>, κ.λπ.)</p>
+</li>
+<li>
+<p>❌ Απαγορεύεται η χρήση εξωτερικών σεκριπτ που δεν έχουν έκδοση (non-versioned)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Git</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>✅ Επιτρέπεται μόνο ανάγνωση (<code>git status</code>, <code>git diff</code>, <code>git log</code>)</p>
+</li>
+<li>
+<p>❌<code>git add</code>, <code>git commit</code>, `git push`απαγορεύονται χωρίς ρητή άδεια</p>
+</li>
+<li>
+<p>❌`git commit --amend`απαγορεύεται εκτός εάν τηρηθούν σχολαστικά οι προϋποθέσεις</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Αρχεία Ρυθμίσεων</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>❌ Ποτέ μην αντικαθιστάτε ένα αρχείο config με ένα`Write`πλήρες όταν ένα`Edit`το μερικό αρκεί</p>
+</li>
+<li>
+<p>❌ Ποτέ μην αντικαθιστάτε ευαίσθητες τιμές με πλασματικές τιμές</p>
+</li>
+<li>
+<p>❌ Επαλήθευση`git check-ignore` et `git ls-files`πριν από οποιαδήποτε τροποποίηση</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Δοκιμές</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>❌ Ποτέ μην εκτελείτε δοκιμές κατά τη διαδικασία λήξης συνεδρίας χωρίς ρητή άδεια</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Απαγορευμένα Εργαλεία</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>❌<code>TodoWrite</code> et <code>Task</code>-- η διακυβέρνηση γίνεται μέσω των αρχείων AsciiDoc, όχι μέσω εξωτερικών εργαλείων</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_τα_anti_patterns_αυτό_που_μου_έμαθαν_150_συνεδρίες">Τα Anti-Patterns: Αυτό που μου έμαθαν 150+ συνεδρίες</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Με την αναδρομή, ορισμένα λάθη έγιναν τόσο προβλέψιμα μοτίβα που μπορώ να τα καταγράψω ως anti-patterns — παγίδες στις οποίες πιθανότατα θα πέσει κάθε νέο project. Εδώ είναι αυτά, ταξινομημένα κατά σειρά συχνότητας.</p>
+</div>
+<div id="diag-antipatterns" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-575e108273e9dfb408de8c894350feff.svg" alt="Τα 7 anti-patterns της διακυβέρνησης πρακτόρων — δέντρο παγίδων προς αποφυγή" width="1185" height="1294">
+</div>
+</div>
+<div class="sect2">
+<h3 id="_anti_pattern_1_ο_agent_χωρίς_opencode_json">Anti-Pattern 1 : Ο Agent χωρίς `opencode.json</h3>
+<div class="paragraph">
+<p>Αυτό είναι το σφάλμα Νο 1. Έχετε γράψει ένα υπέροχο`AGENT.adoc`200 γραμμών, αλλά δεν φορτώνεται ποτέ αυτόματα. Ο πράκτορας ξεκινάει «γυμνός». Ξοδεύετε 20 λεπτά για να του δώσετε ξανά το πλαίσιο — ακριβώς αυτό που η μέθοδος προορίζεται να αποφύγει.</p>
+</div>
+<div class="paragraph">
+<p><strong>Σύμπτωμα</strong> : Ο πράκτορας κάνει βασικές ερωτήσεις σχετικά με τη δομή του έργου ενώ όλα βρίσκονται στο`AGENT.adoc`. <strong>Διόρθωση</strong> : Δημιουργία`opencode.json`με το μπλοκ`instructions: ["AGENT.adoc"]`. Ελέγξτε ότι το αρχείο υπάρχει στον φάκελο εργασίας (working directory) του Opencode.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_αντι_πρότυπο_2_πολλοί_πράκτορες_πολύ_πρώιμα">Αντι-Πρότυπο 2: Πολλοί Πράκτορες Πολύ Πρώιμα</h3>
+<div class="paragraph">
+<p>Σ τη συνεδρία 2 του έργου σας, δημιουργείτε 5 εξειδικευμένους πράκτορες. Κανένας δεν έχει πραγματικό περιεχόμενο, είναι όλοι stubs. Αποτέλεσμα:`.agents/`είναι γεμάτο κενά αρχεία, και ο πράκτορας διστάζει σχετικά με το ποιο να φορτώσει.</p>
+</div>
+<div class="paragraph">
+<p><strong>Σύμπτωμα</strong>: Αρχεία agent που περιέχουν μόνο το «À définir» ή μια κενή δομή 10 γραμμών. <strong>Διόρθωση</strong> : Ένας εξειδικευμένος πράκτορας δικαιολογείται όταν ο επιχειρηματικός του τομέας υπερβαίνει τις 100 γραμμές ή όταν κωδικοποιεί τουλάχιστον 5 συγκεκριμένους κανόνες. Κάτω από αυτό το όριο, το περιεχόμενο χωράει σε`AGENT.adoc`.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_anti_pattern_3_το_φαντάσμα_του_prompt_reprise">Anti-Pattern 3: Το Φαντάσμα του PROMPT_REPRISE</h3>
+<div class="paragraph">
+<p>`PROMPT_REPRISE.adoc`ενημερώνεται&#8230;&#8203; αλλά μόνο στο τέλος της συνεδρίας, όταν ο πράκτορας εκτελεί τη διαδικασία. Ενδιάμεσα, η πραγματική αποστολή της συνεδρίας έχει αποκλίνει — διορθώσαμε ένα απροσδόκητο bug αντί να υλοποιήσουμε το προγραμματισμένο feature. Το`PROMPT_REPRISE.adoc`λήξης συνεδρίας δεν αντικατοπτρίζει αυτό που <strong>πραγματικά</strong> συνέβη.</p>
+</div>
+<div class="paragraph">
+<p><strong>Σύμπτωμα</strong>: Η ενότητα «Προτεραιότητες» του`PROMPT_REPRISE.adoc`αναφέρει μια λειτουργία που δεν επηρεάστηκε, ενώ αφιερώσατε τη συνεδρία σε ένα κρίσιμο σφάλμα. <strong>Διόρθωση</strong> : Ενημέρωση`PROMPT_REPRISE.adoc`σε πραγματικό χρόνο όταν η συνεδρία αποκλίνει από την αρχική της αποστολή. Μην περιμένετε τη διαδικασία λήξης της συνεδρίας για να τεκμηριώσετε την αλλαγή πορείας. 30 δευτερόλεπτα επεξεργασίας κατά τη διάρκεια της συνεδρίας αξίζουν περισσότερο από ένα`PROMPT_REPRISE`ψεύτης.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_anti_pattern_4_το_κενό_αρχείο">Anti-Pattern 4 : Το Κενό Αρχείο</h3>
+<div class="paragraph">
+<p>Η διαδικασία λήξης συνεδρίας δημιουργεί το αρχείο&#8230;&#8203; αλλά ο πράκτορας, βιαστικός να εμφανίσει τη λίστα ελέγχου (checklist), συμπληρώνει το πρότυπο με placeholders.`{detail}`γίνεται «Λεπτομέρεια προς συμπλήρωση αργότερα». Αυτό το «αργότερα» δεν έρχεται ποτέ.</p>
+</div>
+<div class="paragraph">
+<p><strong>Συμπτωματισμός</strong>: Αρχεία συνεδρίας που περιέχουν τις λέξεις «TODO», «προς συμπλήρωση» ή κενές ενότητες. <strong>Διόρθωση</strong>: Ο απόλυτος κανόνας ορίζει ότι κανένα βήμα δεν μπορεί να σημειωθεί [✅] εάν το αρχείο δεν έχει τροποποιηθεί πραγματικά. Εφαρμόστε τον στον εαυτό σας: ξαναδιαβάστε το αρχείο πριν εμφανίσετε τη λίστα ελέγχου. Εάν κάποια ενότητα είναι κενή, συμπληρώστε την τώρα.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_anti_pattern_5_το_φαντάσματα_πορτοφόλι">Anti-Pattern 5 : Το Φαντάσματα Πορτοφόλι</h3>
+<div class="paragraph">
+<p>Δημιουργείτε ένα νέο έργο με τέλεια διακυβέρνηση. Όμως ξεχνάτε να το προσθέσετε στο χαρτοφυλάκιο των άλλων έργων. Τρεις εβδομάδες αργότερα, ανοίγετε μια συνεδρία στο`magic-stick`και ο πράκτορας σας λέει ότι έχετε 4 έργα. Έχετε 5. Ο πράκτορας δεν το γνωρίζει.</p>
+</div>
+<div class="paragraph">
+<p><strong>Σύμπτωμα</strong> : Η καταμέτρηση των έργων στα χαρτοφυλάκια δεν αντιστοιχεί στην πραγματικότητα. <strong>Διόρθωση</strong> : Αυτοματοποιήστε μέσω script την ενημέρωση του χαρτοφυλακίου, ή τουλάχιστον συντηρήστε μια λίστα ελέγχου (checklist) μετά το bootstrap που να περιλαμβάνει το «Ενημέρωση του χαρτοφυλακίου όλων των υφιστάμενων έργων». Αυτό είναι το πιο κουραστικό βήμα της μεθόδου και, επομένως, αυτό που παραλείπεται συχνότερα.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_anti_pattern_6_η_κρυμμένη_πλεονασμία">Anti-Pattern 6: Η Κρυμμένη Πλεονασμία</h3>
+<div class="paragraph">
+<p>Αντιγράφετε και επικολλείτε το ίδιο backlog 50 γραμμών στο`AGENT.adoc` et <code>INDEX.adoc</code>. Στην επόμενη συνεδρία, ενημερώνετε το ένα αλλά όχι το άλλο. Τα δύο αρχεία EAGER σας saling αντέρουν.</p>
+</div>
+<div class="paragraph">
+<p><strong>Σύμπτωμα</strong> : Διαφορές μεταξύ των EPICs που αναφέρονται στο`AGENT.adoc`και εκείνες στις`INDEX.adoc`. <strong>Διόρθωση</strong> : Η πλεονασμία πρέπει να είναι <strong>αποδεκτή και περιορισμένη</strong>.<code>AGENT.adoc`περιέχει το λεπτομερές backlog με user stories.`INDEX.adoc`περιέχει ΜΟΝΟ τον συνοπτικό πίνακα των EPICs (όνομα, πρόοδος, προτεραιότητα). Εάν τα δύο αποκλίνουν, τότε είναι`INDEX.adoc`που αποτελεί το σημείο αναφοράς — επειδή αυτός είναι που ενημερώνεται στο τέλος κάθε συνεδρίας. Τεκμηριώστε αυτόν τον κανόνα στο σας`AGENT.adoc</code>: « Σε περίπτωση απόκλισης μεταξύ του <code>AGENT.adoc</code> και του <code>INDEX.adoc</code>, το <code>INDEX.adoc</code> αποτελεί την πηγή αληθείας.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_anti_pattern_7_η_πολύ_μεγάλη_διάρκεια_συνεδρίας">Anti-Pattern 7: Η Πολύ Μεγάλη Διάρκεια Συνεδρίας</h3>
+<div class="paragraph">
+<p>Αγνοείτε τα σήματα του`SESSION_CHECKLIST.adoc`2 ώρες, 85 μηνύματα, 12 τροποποιημένα αρχεία. Ο πράκτορας γυρίζει σε κύκλο, και εσείς επίσης. Θα έπρεπε να είχατε αλλάξει συνεδρία πριν από 45 λεπτά.</p>
+</div>
+<div class="paragraph">
+<p><strong>Συμπτωματικό</strong> : Το LLM επαναλαμβάνει σφάλματα που έχουν ήδη διορθωθεί, τα tokens του πλαισίου υπερβαίνουν τα 80k, έχετε τροποποιήσει ταυτόχρονα`persistence/` et `assistant/`στην ίδια συνεδρία. <strong>Διόρθωση</strong> : Το`SESSION_CHECKLIST.adoc`υπάρχει για έναν λόγο. Σεβαστείτε τον. Ο χρυσός κανόνας δεν είναι μια πρόταση. 5 συνεδρίες των 20 λεπτών &gt; 1 συνεδρία των 2 ωρών.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_γιατί_asciidoc">Γιατί AsciiDoc;</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Επέλεξα το AsciiDoc για αρκετούς πρακτικούς λόγους που έχουν άμεσο αντίκτυπο στην αποτελεσματικότητα της διακυβέρνησης:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Πλούσια σημασιολογική δομή</strong>: ενότητες, πίνακες, προειδοποιήσεις, όρισμοι εγγράφου. Ένας πράκτορας διαβάζει καλύτερα ένα δομημένο έγγραφο παρά ένα συνεχές κείμενο.</p>
+</li>
+<li>
+<p><strong>Οντότητες εγγράφου</strong>(<code>:jbake-type:</code>, <code>:jbake-status:</code>) που επιτρέπουν τον ορισμό μεταδεδομένων αναγνώσιμων τόσο από μηχανές όσο και από ανθρώπους.</p>
+</li>
+<li>
+<p><strong>Συμβατότητα με το JBake</strong>: ο στατικός μου ιστότοπος δημιουργείται από το JBake, το οποίο επεξεργάζεται εγγενώς το AsciiDoc. Τα αρχεία διακυβέρνησης και τα άρθρα του ιστολογίου μοιράζονται το ίδιο μορφοποίηση. Το άρθρο του ιστολογίου μου <strong>περί</strong> διακυβέρνησης είναι γραμμένο στην ίδια μορφοποίηση με τη διακυβέρνηση αυτή την καθ' αυτή.</p>
+</li>
+<li>
+<p><strong>Λογιότητα</strong>: Το AsciiDoc είναι ένα δοκιμασμένο μορφότυπο τεχνικής τεκμηρίωσης, με μια σταθερή προδιαγραφή.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_αποτέλεσμα_μια_απρόσκοπτη_συνέχεια">Αποτέλεσμα: Μια Απρόσκοπτη Συνέχεια</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Από τότε που εγκατέστησα αυτό το σύστημα, η μετάβαση από μία συνεδρία Opencode σε μια άλλη έγινε απρόσκοπτη. Ο πράκτορας συνεχίζει ακριβώς από εκεί που τον άφησα, χωρίς να χρειάζεται να επανεφαρμόσω κάποιο πλαίσιο.</p>
+</div>
+<div class="paragraph">
+<p>Οι αποφάσεις που λήφθηκαν στη συνεδρία 3 είναι προσβάσιμες στη συνεδρία 133. Το backlog παραμένει συνεκτικό σε πέντε ταυτόχρονες προβολές. Οι κανόνες ασφαλείας (ιδιαίτερα σχετικά με το git και τα αρχεία ρυθμίσεων) τηρούνται επειδή είναι πανταχού παρόντα στο αρχείο Eager.</p>
+</div>
+<div class="paragraph">
+<p>Τα νούμερα μιλούν:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>150+ αρχειοθετημένες συνεδρίες</strong>συνολικά</p>
+</li>
+<li>
+<p><strong>60% εξοικονόμηση tokens EAGER</strong>μετά τη βελτιστοποίηση (Σεσσιόν 109)</p>
+</li>
+<li>
+<p><strong>Μηδενική ανάγκη για υπενθύμιση</strong>σχετικά με το επιχειρησιακό πλαίσιο του pool κλειδιών API</p>
+</li>
+<li>
+<p><strong>100% των τεστ PASS</strong>στο plantuml-plugin (240/240)</p>
+</li>
+<li>
+<p><strong>Μία μόνο καταστροφή</strong>(Σεσσόν 2 bakery-plugin) που γέννησε τον κανόνα της απόλυτης ασφάλειας</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Είναι ένα<strong>χειροποίητο σύστημα</strong>, κατασκευασμένο με τα εργαλεία του επαγγέλματος (<code>AsciiDoc</code>, <code>git</code>, <code>Gradle</code>), χωρίς εξάρτηση από κάποια ιδιοκτησιακή πλατφόρμα. Αντανακλά τη θεμελιώδη πεποίθησή μου:<strong>ένας αξιόπιστος προγραμματιστής δημιουργεί και χρησιμοποιεί τα δικά του εργαλεία</strong>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_σύνδεσμοι">Σύνδεσμοι</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Ο ιστότοπός μου: [cheroliv.com](<a href="https://cheroliv.com" class="bare">https://cheroliv.com</a>)</p>
+</li>
+<li>
+<p>Το έργο`bakery-gradle`: [github.com/cheroliv/bakery-gradle-plugin](<a href="https://github.com/cheroliv/bakery-gradle-plugin" class="bare">https://github.com/cheroliv/bakery-gradle-plugin</a>)</p>
+</li>
+<li>
+<p>Το έργο`plantuml-gradle`: [github.com/cheroliv/plantuml-gradle-plugin](<a href="https://github.com/cheroliv/plantuml-gradle-plugin" class="bare">https://github.com/cheroliv/plantuml-gradle-plugin</a>)</p>
+</li>
+<li>
+<p>Το έργο`magic-stick`: [github.com/cheroliv/magic-stick](<a href="https://github.com/cheroliv/magic-stick" class="bare">https://github.com/cheroliv/magic-stick</a>)</p>
+</li>
+<li>
+<p>Το έργο`cheroliv.com`: [github.com/cheroliv/cheroliv.github.io](<a href="https://github.com/cheroliv/cheroliv.github.io" class="bare">https://github.com/cheroliv/cheroliv.github.io</a>)</p>
+</li>
+</ul>
+</div>
+<hr>
+<div class="paragraph">
+<p>Ο κώδικας που γράφουμε για τον εαυτό μας είναι το εργαστήριο του κώδικα που διδάσκουμε στους άλλους.</p>
+</div>
+</div>
+</div></div>
+
+            <!-- Articles connexes (liens internes SEO) -->
+            
+                
+                    <section class="mt-5 pt-4 border-top">
+                        <h2 class="h4 mb-3">Σχετικά άρθρα</h2>
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0126_hyperframes_asciidoc_video_post.html" class="fw-semibold">HyperFrames-Gradle : Μετατροπή του AsciiDoc σε Βίντεο MP4</a>
+                                    <br/><small class="text-muted">31 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0125_audit_conso_opencode_methodologie_comparaison_prix_llm_post.html" class="fw-semibold">Audit de ma Consommation LLM : SQLite, OpenCode, Ollama Cloud, et Pourquoi Mon Abonnement Pro Éclate le Marché Mondial</a>
+                                    <br/><small class="text-muted">18 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0124_architecture_plugin_gradle_racine_consommateur_independant_post.html" class="fw-semibold">Η Αρχιτεκτονική «Ανεξάρτο το Plugin + Ρίζα Καταναλωτή»: Γιατί τα Gradle Builds μου Διπλασιάζονται</a>
+                                    <br/><small class="text-muted">14 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0123_knowledge_graph_moteur_recommandation_articles_connexes_post.html" class="fw-semibold">Le Knowledge Graph comme moteur de recommandation : comment j&#39;ai tué les « articles connexes » chronologiques</a>
+                                    <br/><small class="text-muted">12 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                    </section>
+                
+            
+
+            <!-- Section Commentaires Disqus -->
+            <section id="disqus_thread" class="mt-5"></section>
+            <script>
+                /*<![CDATA[*/
+                var disqus_identifier = "blog\/2026\/0108_gouvernance_agent_opencode_eager_lazy_post.html";
+
+                (({disqus_shortname, document}) => {
+                    injectScript('//' + disqus_shortname + '.disqus.com/embed.js');
+                    injectScript('//' + disqus_shortname + '.disqus.com/count.js');
+
+                    function injectScript(url) {
+                        const s = document.createElement('script');
+                        s.async = true;
+                        s.src = url;
+                        (document.head || document.body).appendChild(s);
+                    }
+                })({'disqus_shortname': 'cheroliv', 'document': document});
+                /*]]>*/
+            </script>
+            <noscript>
+                <div class="alert alert-warning">
+                    Παρακαλούμε ενεργοποιήστε τη JavaScript για να δείτε τα
+                    <a href="https://disqus.com/?ref_noscript" class="alert-link">σχόλια μέσω Disqus</a>.
+                </div>
+            </noscript>
+
+        </article>
+    </main>
+</div>
+
+<div>
+    <!-- Footer -->
+    <footer class="enhanced-footer" data-pagefind-ignore>
+        <div class="container">
+            <div class="row">
+                <!-- Brand Section -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="fw-bold">
+                        <i class="bi bi-code-slash me-2"></i>
+                        CHEROLIV
+                    </h5>
+                    <p class="footer-description">
+                        Προγραμματιστής εκπαιδευτής εξειδικευμένος στην παιδαγωγική μηχανική.
+                        Σχεδιασμός καινοτόμων λύσεων e-learning για τη μεταμόρφωση της μάθησης.
+                    </p>
+                    <div class="social-icons">
+                        <a href="https://github.com/cheroliv" target="_blank" aria-label="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <!--                        <a href="#" aria-label="LinkedIn">-->
+                        <!--                            <i class="fab fa-linkedin-in"></i>-->
+                        <!--                        </a>-->
+                        <!--                        <a href="#" aria-label="Twitter">-->
+                        <!--                            <i class="fab fa-twitter"></i>-->
+                        <!--                        </a>-->
+                        <a href="feed.xml" aria-label="RSS Feed">
+                            <i class="fas fa-rss"></i>
+                        </a>
+                        <a href="../../index.html#contact" aria-label="Επικοινωνία">
+                            <i class="fas fa-paper-plane"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">Πλοήγηση</h6>
+                    <ul class="footer-links">
+                        <li><a href="../../index.html"><i class="bi bi-chevron-right"></i>Καλώς ήρθατε</a></li>
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#about'"><i class="bi bi-chevron-right"></i>À propos</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'index.html#services'"><i class="bi bi-chevron-right"></i>Services</a></li>-->
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#portfolio'"><i class="bi bi-chevron-right"></i>Portfolio</a></li>-->
+                        <li><a href="../../blog.html"><i class="bi bi-chevron-right"></i>Μπλογκ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">Πόροι</h6>
+                    <ul class="footer-links">
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#formations'"><i class="bi bi-book"></i>Formations</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'blog.html'"><i class="bi bi-journal-text"></i>Articles</a></li>-->
+                        <li><a href="../../archive.html"><i class="bi bi-archive"></i>Αρχεία</a></li>
+<!--                        <li><a><i class="bi bi-journal-bookmark"></i>Mémos</a></li>-->
+                        <li><a href="https://pages-content.github.io/slides/" target="_blank"><i class="fa-regular fa-file-powerpoint"></i> διαφάνειες</a></li>
+                        <li><a href="https://talaria-formation.github.io/formations/index.html" target="_blank"><i class="fa-solid fa-graduation-cap"></i> εκπαιδεύσεις</a></li>
+                        <li><a href="https://cccp.education/magic-stick/" target="_blank"><i class="fa-brands fa-linux"></i> εκκινήσιμο κλειδί</a></li>
+                        <!--                        <li><a href="#"><i class="bi bi-file-earmark-pdf"></i>Documentation</a></li>-->
+                        <!--                        <li><a href="#"><i class="bi bi-youtube"></i>Tutoriels vidéo</a></li>-->
+                    </ul>
+                </div>
+
+                <!-- Contact Section -->
+<!--                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">-->
+<!--                    <h6 class="fw-bold">Me contacter</h6>-->
+<!--                    <p class="mb-3">Une question ? Un projet ? N'hésitez pas à me contacter.</p>-->
+<!--                    <ul class="contact-info">-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-envelope-fill"></i>-->
+<!--                            <a th:href="${content.rootpath} + 'index.html#contact'">-->
+<!--                                Formulaire de contact-->
+<!--                            </a>-->
+<!--                        </li>-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-clock-fill"></i>-->
+<!--                            <span>Réponse sous 24-48h</span>-->
+<!--                        </li>-->
+<!--                    </ul>-->
+<!--                </div>-->
+
+                <!-- Location Section -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="fw-bold">Τοπικοποίηση</h6>
+                    <p class="mb-3">Με βάση στην περιοχή του Παρισιού, είναι δυνατές παροχές υπηρεσιών στη Γαλλία και εξ αποστάσεως.</p>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span>Île-de-France, Γαλλία</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-globe"></i>
+                            <span>Διαθέσιμη τηλεργασία</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-pin-map-fill"></i>
+                            <span>Μετακινήσεις στη Γαλλία</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <hr class="footer-divider">
+            <div class="footer-bottom">
+                <p>&copy; 2018-<span>2026</span> Cheroliv. Με所有 δικαιώματα επιφυλαγμένα.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <!-- Firebase JS SDK (modular) — modulepreload avec SRI (les import ES n'acceptent pas integrity) -->
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js" integrity="sha384-P+iFrwsiok461zJMFNzaLCJ6d5taHsN2f/1LvJIbpS0rtmujFeLbSOgCXf/crZvt" crossorigin="anonymous">
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js" integrity="sha384-6QxeL5G6MDbdIGSX2HReBbwKEUGqiWqrrPjOdXy5yiS4yusI+qIuowuPhggbLsPm" crossorigin="anonymous">
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDa6zTpcWtA3qZarwK7Z7oMXxjxD33np3c",
+            authDomain: "cheroliv-contact.firebaseapp.com",
+            projectId: "cheroliv-contact",
+            storageBucket: "cheroliv-contact.firebasestorage.app",
+            messagingSenderId: "165984851604",
+            appId: "1:165984851604:web:6f99abe1747c81fa718681"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.__FIREBASE__ = { db, collection, addDoc, serverTimestamp };
+    </script>
+    <!-- highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/go.min.js" integrity="sha384-HdearVH8cyfzwBIQOjL/6dSEmZxQ5rJRezN7spps8E7iu+R6utS8c2ab0AgBNFfH" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js" integrity="sha384-Tm1Og6d1FV5GOFgkfZWi7DcSeMEA05xEeZfifgFC5IH6xxfoXwg5PaNNxrX4yinC" crossorigin="anonymous"></script>
+    <script>hljs.highlightAll();</script>
+    <!-- intl-tel-input JS -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/js/intlTelInput.min.js" integrity="sha384-tu2ddrBDiy1H44Ve2/1KjirLOOghLqZja42n/44oo+uDwcXF5oaxhu6Xi2zZr9nE" crossorigin="anonymous"></script>
+    <!-- Custom JS -->
+    <script src="../../js/script.js"></script>
+    <script src="../../js/contact.js"></script>
+    <script src="../../js/search-pagefind.js"></script>
+<!-- CONTACT-SEC: bakery — Turnstile API (async, non bloquant) -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</div>
+</body>
+</html>

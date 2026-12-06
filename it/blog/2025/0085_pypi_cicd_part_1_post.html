@@ -1,0 +1,1458 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="it">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Parte 1: Implementare una semplice pipeline CI/CD per Python e PyPI — Cheroliv</title>
+
+    
+        <link rel="canonical" href="https://cheroliv.com/it/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+
+        <!-- che-i18n:hreflang:start -->
+        
+            <link rel="alternate" hreflang="fr" href="https://cheroliv.com/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="en" href="https://cheroliv.com/en/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="zh" href="https://cheroliv.com/zh/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="hi" href="https://cheroliv.com/hi/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="es" href="https://cheroliv.com/es/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="ar" href="https://cheroliv.com/ar/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="bn" href="https://cheroliv.com/bn/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="pt" href="https://cheroliv.com/pt/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="ru" href="https://cheroliv.com/ru/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="ur" href="https://cheroliv.com/ur/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="it" href="https://cheroliv.com/it/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="nl" href="https://cheroliv.com/nl/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="de" href="https://cheroliv.com/de/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="el" href="https://cheroliv.com/el/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="tr" href="https://cheroliv.com/tr/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="vi" href="https://cheroliv.com/vi/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="th" href="https://cheroliv.com/th/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="id" href="https://cheroliv.com/id/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="ko" href="https://cheroliv.com/ko/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="ja" href="https://cheroliv.com/ja/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="sr" href="https://cheroliv.com/sr/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="fa" href="https://cheroliv.com/fa/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+            <link rel="alternate" hreflang="x-default" href="https://cheroliv.com/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+        
+        <!-- che-i18n:hreflang:end -->
+
+        <!-- Open Graph -->
+        <meta property="og:site_name" content="Cheroliv"/>
+        <meta property="og:title" content="Parte 1: Implementare una semplice pipeline CI/CD per Python e PyPI — Cheroliv"/>
+        <meta property="og:description" content="Parte 1 - Guida completa per implementare una pipeline CI/CD robusta con GitHub Actions, dal linting e test automatizzati fino al deployment automatico su PyPI durante le release."/>
+        <meta property="og:type" content="article"/>
+        <meta property="og:url" content="https://cheroliv.com/it/blog/2025/0085_pypi_cicd_part_1_post.html"/>
+        <meta property="og:locale" content="it_IT"/>
+        <meta property="og:image" content="https://cheroliv.com/og-images/fr/blog/2025/0085_pypi_cicd_part_1_post.png"/>
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary"/>
+        <meta name="twitter:title" content="Parte 1: Implementare una semplice pipeline CI/CD per Python e PyPI — Cheroliv"/>
+        <meta name="twitter:description" content="Parte 1 - Guida completa per implementare una pipeline CI/CD robusta con GitHub Actions, dal linting e test automatizzati fino al deployment automatico su PyPI durante le release."/>
+        <meta name="twitter:image" content="https://cheroliv.com/og-images/fr/blog/2025/0085_pypi_cicd_part_1_post.png"/>
+        <meta name="description" content="Parte 1 - Guida completa per implementare una pipeline CI/CD robusta con GitHub Actions, dal linting e test automatizzati fino al deployment automatico su PyPI durante le release."/>
+    
+
+    <!-- RSS feed autodiscovery -->
+    <link rel="alternate" type="application/rss+xml" title="Cheroliv — Feed RSS" href="https://cheroliv.com/feed.xml"/>
+
+    <script>
+        // IIFE to avoid polluting global scope
+        (function() {
+          try {
+            const theme = localStorage.getItem('preferred-theme');
+            if (theme) {
+              document.documentElement.setAttribute('data-bs-theme', theme);
+            }
+          } catch (e) {
+            // Reading from localStorage can fail in private browsing mode on some browsers
+            console.warn('Could not set theme from localStorage', e);
+          }
+        })();
+    </script>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet" integrity="sha384-Bk5cbLkZQ5raZ0+H2/+VbfYx3WpvxvQK4zqXZr7sYODuaX7bKXoSOnipQxkaS8sv" crossorigin="anonymous" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- intl-tel-input CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/css/intlTelInput.css" integrity="sha384-huckmaRY7yjByQizNg4/mcNFFWSCC1CCl6aFYN9cGKc7zuKh7+XNuoSpLwyEgCmk" crossorigin="anonymous">
+
+    <!-- highlight.js: theme will be managed dynamically by script.js -->
+    <link id="highlight-js-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/default.min.css" integrity="sha384-4Y0nObtF3CbKnh+lpzmAVdAMtQXl+ganWiiv73RcGVdRdfVIya8Cao1C8ZsVRRDz" crossorigin="anonymous">
+
+    <!-- Custom CSS -->
+    <link href="../../css/styles.css?v=20261109-2" rel="stylesheet" />
+
+    <link href="../../css/asciidoctor.css" rel="stylesheet"/>
+
+
+
+    <!-- Favicon -->
+    <link rel="shortcut icon"
+          href="../../img/cheroliv_logo_icon.png"/>
+
+
+
+    <!-- Meta tags pour SEO -->
+    <meta name="author" content="Cheroliv"/>
+
+    <!-- Duplicate content mitigation: pilot-batch mirrors the main blog -->
+    
+
+    <!-- Structured data: WebSite + Person -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://cheroliv.com/#website",
+          "url": "https://cheroliv.com/",
+          "name": "Cheroliv - Sviluppatore Formatore | Ingegneria Didattica",
+          "inLanguage": "it",
+          "publisher": { "@id": "https://cheroliv.com/#person" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://cheroliv.com/#person",
+          "name": "Cheroliv",
+          "url": "https://cheroliv.com/",
+          "jobTitle": "Sviluppatore Formatore | Ingegneria Didattica",
+          "sameAs": [ "https://github.com/cheroliv" ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+<div class="main-content-wrapper">
+    <div>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top" data-pagefind-ignore>
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="../../index.html#home">
+                <i class="bi bi-code-slash me-2"></i>
+                Cheroliv
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Attiva/disattiva navigazione">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-start">
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#home' : content.rootpath + 'index.html#home'}">Home</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#about' : content.rootpath + 'index.html#about'}">À propos</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#services' : content.rootpath + 'index.html#services'}">Services</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#expertises' : content.rootpath + 'index.html#expertise'}">Competenze</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#formations' : content.rootpath + 'index.html#formations'}">Formations</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#portfolio' : content.rootpath + 'index.html#portfolio'}">Portfolio</a>-->
+<!--                    </li>-->
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../blog.html">Blog</a>
+                    </li>
+<!--                    <li class="nav-item dropdown">-->
+<!--                        <a class="nav-link dropdown-toggle"-->
+<!--                           href="#"-->
+<!--                           id="memosDropdown"-->
+<!--                           role="button"-->
+<!--                           data-bs-toggle="dropdown"-->
+<!--                           aria-expanded="false">-->
+<!--                            <i class="fa-duotone fa-memo"></i> Memos-->
+<!--                        </a>-->
+<!--                        <ul class="dropdown-menu" aria-labelledby="memosDropdown">-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0052_memo_jvm_post.html'}"><i class="fa-brands fa-java"></i> jvm</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0053_memo_kotlin_post.html'}"><i class="fa-brands fa-korvue"></i> kotlin</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0047_memo_gradle_post.html'}"><i class="fa-solid fa-industry"></i> gradle</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0060_memo_js_post.html'}"><i class="fa-brands fa-square-js"></i> javascript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0063_memo_ts_post.html'}"><i class="fa-brands fa-square-js"></i> typescript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0062_memo_css_post.html'}"><i class="fa-brands fa-css3-alt"></i> css</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0061_memo_html_post.html'}"><i class="fa-brands fa-html5"></i> html</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0066_memo_python_post.html'}"><i class="fa-brands fa-python"></i> python</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0021_memo_git_post.html'}"><i class="fa-brands fa-git-alt"></i> git</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2021/0030_memo_linux_post.html'}"><i class="fa-brands fa-linux"></i> linux</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0054_memo_cadrage_post.html'}"><i class="fa-solid fa-arrows-split-up-and-left"></i> cadrage</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0031_memo_design_system_post.html'}"><i class="fa-solid fa-pencil"></i> design system</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0016_asciidoc_markdown_memo_post.html'}"><i class="fa-brands fa-markdown"></i> asciidoc/markdown</a></li>-->
+<!--                        </ul>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#contact' : content.rootpath + 'index.html#contact'}">Contact</a>-->
+<!--                    </li>-->
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../index.html#contact">Contatti</a>
+                    </li>
+                </ul>
+                <!-- Theme Switcher moved outside the ul for simpler flexbox calculation -->
+                <div class="nav-item dropdown theme-switcher-container ms-lg-3">
+                    <button class="btn btn-outline-secondary dropdown-toggle theme-dropdown-btn"
+                            type="button"
+                            id="themeDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Seleziona il tema dell'interfaccia">
+                        <i class="bi bi-sun"></i>
+                        <span id="current-theme" class="visually-hidden">Chiaro</span>
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="themeDropdown">
+                        <li><button class="dropdown-item theme-option"
+                                    type="button"
+                                    data-theme="light">
+                            <i class="bi bi-sun me-2"></i>Chiaro
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="dark">
+                            <i class="bi bi-moon me-2"></i>Scuro
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="high-contrast">
+                            <i class="bi bi-circle-half me-2"></i>Contrasto elevato
+                        </button></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:start -->
+                <div class="nav-item dropdown lang-switcher-container ms-lg-2">
+                    <button class="btn btn-outline-secondary dropdown-toggle lang-dropdown-btn"
+                            type="button"
+                            id="langDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Seleziona la lingua">
+                        <span class="me-1">🇮🇹</span>
+                        <span class="ms-1">IT</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
+                        <li><a class="dropdown-item lang-option" href="../../../en/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="en">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇧</span>English
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../zh/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="zh">
+                            <span class="lang-flag me-2" aria-hidden="true">🇨🇳</span>中文
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../hi/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="hi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇳</span>हिन्दी
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../es/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="es">
+                            <span class="lang-flag me-2" aria-hidden="true">🇪🇸</span>Español
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="fr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇫🇷</span>Français
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ar/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="ar">
+                            <span class="lang-flag me-2" aria-hidden="true">🇸🇦</span>العربية
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../bn/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="bn">
+                            <span class="lang-flag me-2" aria-hidden="true">🇧🇩</span>বাংলা
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../pt/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="pt">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇹</span>Português
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ru/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="ru">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇺</span>Русский
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ur/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="ur">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇰</span>اردو
+                        </a></li>
+                        <li><a class="dropdown-item lang-option active" href="0085_pypi_cicd_part_1_post.html" data-lang="it">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇹</span>Italiano
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../nl/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="nl">
+                            <span class="lang-flag me-2" aria-hidden="true">🇳🇱</span>Nederlands
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../de/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="de">
+                            <span class="lang-flag me-2" aria-hidden="true">🇩🇪</span>Deutsch
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../el/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="el">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇷</span>Ελληνικά
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../tr/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="tr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇷</span>Türkçe
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../vi/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="vi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇻🇳</span>Tiếng Việt
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../th/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="th">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇭</span>ไทย
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../id/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="id">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇩</span>Bahasa Indonesia
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ko/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="ko">
+                            <span class="lang-flag me-2" aria-hidden="true">🇰🇷</span>한국어
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ja/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="ja">
+                            <span class="lang-flag me-2" aria-hidden="true">🇯🇵</span>日本語
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../sr/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="sr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇸</span>Srpski
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../fa/blog/2025/0085_pypi_cicd_part_1_post.html" data-lang="fa">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇷</span>فارسی
+                        </a></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:end -->
+            </div>
+        </div>
+    </nav>
+</div>
+    <main class="container main-content-padding" id="main-content">
+        <article>
+            <script type="application/ld+json">
+                {
+                  "@context": "https://schema.org",
+                  "@graph": [
+                    {
+                      "@type": "Article",
+                      "mainEntityOfPage": { "@type": "WebPage", "@id": "https:\/\/cheroliv.com\/blog\/2025\/0085_pypi_cicd_part_1_post.html"},
+                      "headline": "Parte 1: Implementare una semplice pipeline CI\/CD per Python e PyPI",
+                      "description": "Parte 1 - Guida completa per implementare una pipeline CI\/CD robusta con GitHub Actions, dal linting e test automatizzati fino al deployment automatico su PyPI durante le release.",
+                      "datePublished": "2025-07-17",
+                      "dateModified": "2025-07-17",
+                      "author": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv", "url": "https://cheroliv.com/" },
+                      "publisher": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv" },
+                      "url": "https:\/\/cheroliv.com\/blog\/2025\/0085_pypi_cicd_part_1_post.html",
+                      "inLanguage": "it"
+                    },
+                    {
+                      "@type": "BreadcrumbList",
+                      "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https:\/\/cheroliv.com\/"},
+                        { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https:\/\/cheroliv.com\/blog.html"},
+                        { "@type": "ListItem", "position": 3, "name": "Parte 1: Implementare una semplice pipeline CI\/CD per Python e PyPI", "item": "https:\/\/cheroliv.com\/blog\/2025\/0085_pypi_cicd_part_1_post.html"}
+                      ]
+                    }
+                  ]
+                }
+            </script>
+            <header class="page-header mb-4">
+                <h1 class="h2">Parte 1: Implementare una semplice pipeline CI/CD per Python e PyPI</h1>
+                <p class="lead">
+                    <em>Pubblicato il 17 July 2025</em>
+                    
+                </p>
+            </header>
+
+            <div class="content" data-pagefind-body><div id="toc" class="toc">
+<div id="toctitle">Indice</div>
+<ul class="sectlevel1">
+<li><a href="#_introduzione">Introduzione</a></li>
+<li><a href="#_architettura_del_pipeline">Architettura del pipeline</a></li>
+<li><a href="#_configurazione_del_pipeline_di_integrazione_continua_ci">Configurazione del pipeline di integrazione continua (CI)</a>
+<ul class="sectlevel2">
+<li><a href="#_struttura_del_workflow_ci">Struttura del workflow CI</a></li>
+<li><a href="#_analisi_delle_fasi_ci">Analisi delle fasi CI</a>
+<ul class="sectlevel3">
+<li><a href="#_attivatori_on">Attivatori (<code>on</code>)</a></li>
+<li><a href="#_ambiente_di_esecuzione">Ambiente di esecuzione</a></li>
+<li><a href="#_3_checkout_del_codice">3. Checkout del codice</a></li>
+<li><a href="#_4_configurazione_python">4. Configurazione Python</a></li>
+<li><a href="#_installazione_delle_dipendenze">Installazione delle dipendenze</a></li>
+<li><a href="#_6_linting_con_ruff">6. Linting con Ruff</a></li>
+<li><a href="#_7_esecuzione_dei_test">7. Esecuzione dei Test</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#_configurazione_del_pipeline_di_distribuzione_cd">Configurazione del pipeline di distribuzione (CD)</a>
+<ul class="sectlevel2">
+<li><a href="#_struttura_del_workflow_cd">Struttura del Workflow CD</a></li>
+<li><a href="#_analisi_delle_fasi_cd">Analisi delle fasi CD</a>
+<ul class="sectlevel3">
+<li><a href="#_grilletto_release">Grilletto Release</a></li>
+<li><a href="#_2_installazione_degli_strumenti_di_build">2. Installazione degli Strumenti di Build</a></li>
+<li><a href="#_3_configurazione_dellautenticazione">3. Configurazione dell&#8217;autenticazione</a></li>
+<li><a href="#_costruzione_e_pubblicazione">Costruzione e Pubblicazione</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#_configurazione_del_pacchetto_python">Configurazione del Pacchetto Python</a>
+<ul class="sectlevel2">
+<li><a href="#_struttura_del_setup_py">Struttura del setup.py</a></li>
+<li><a href="#_punti_chiave_del_setup_py">Punti chiave del setup.py</a></li>
+</ul>
+</li>
+<li><a href="#_sicurezza_con_i_segreti_di_github">Sicurezza con i segreti di GitHub</a>
+<ul class="sectlevel2">
+<li><a href="#_configurazione_del_token_pypi">Configurazione del token PyPI</a></li>
+</ul>
+</li>
+<li><a href="#_workflow_di_deployamento_completo">Workflow di Deployamento Completo</a>
+<ul class="sectlevel2">
+<li><a href="#_sequenza_di_distribuzione">Sequenza di Distribuzione</a></li>
+<li><a href="#_stati_del_pipeline">Stati del Pipeline</a></li>
+</ul>
+</li>
+<li><a href="#_buone_pratiche_e_ottimizzazioni">Buone Pratiche e Ottimizzazioni</a>
+<ul class="sectlevel2">
+<li><a href="#_gestione_delle_versioni">Gestione delle Versioni</a></li>
+<li><a href="#_2_test_di_matrice">2. Test di Matrice</a></li>
+<li><a href="#_3_cache_delle_dipendenze">3. Cache delle dipendenze</a></li>
+<li><a href="#_4_ambienti_di_distribuzione">4. Ambienti di distribuzione</a></li>
+</ul>
+</li>
+<li><a href="#_caso_duso_e_architettura">Caso d&#8217;Uso e Architettura</a>
+<ul class="sectlevel2">
+<li><a href="#_diagramma_dei_casi_duso">Diagramma dei casi d&#8217;uso</a></li>
+<li><a href="#_architettura_della_distribuzione">Architettura della distribuzione</a></li>
+</ul>
+</li>
+<li><a href="#_sorveglianza_e_debug">Sorveglianza e debug</a>
+<ul class="sectlevel2">
+<li><a href="#_log_e_monitoraggio">Log e Monitoraggio</a></li>
+<li><a href="#_notifiche">Notifiche</a></li>
+</ul>
+</li>
+<li><a href="#_conclusione">Conclusione</a></li>
+<li><a href="#_risorse_complementari">Risorse Complementari</a></li>
+</ul>
+</div>
+<div class="sect1">
+<h2 id="_introduzione">Introduzione</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<div class="title">Obiettivo : Accompagnare il lettore nella configurazione di una pipeline CI/CD minima ma funzionale per un&#8217;applicazione Python, con distribuzione automatica su PyPI.</div>
+<p>L&#8217;automazione dei processi di sviluppo è diventata indispensabile nei progetti moderni. Un pipeline CI/CD ben progettato consente non solo di individuare precocemente le regressioni nel ciclo di sviluppo, ma anche di automatizzare completamente il processo di distribuzione.</p>
+</div>
+<div class="paragraph">
+<p>In questo articolo esploreremo come impostare una pipeline completa con GitHub Actions per un&#8217;applicazione Python, dall&#8217;integrazione continua (CI) al rilascio continuo (CD) su PyPI.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_architettura_del_pipeline">Architettura del pipeline</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Il nostro pipeline è composto da due workflow distinti:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>CI Pipeline</strong>Eseguito su ogni push e pull request</p>
+</li>
+<li>
+<p><strong>CD Pipeline</strong>Attivato solo durante le release di GitHub</p>
+</li>
+</ol>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="images/ci-cd-overview.svg" alt="ci cd overview" width="420" height="845">
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configurazione_del_pipeline_di_integrazione_continua_ci">Configurazione del pipeline di integrazione continua (CI)</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_struttura_del_workflow_ci">Struttura del workflow CI</h3>
+<div class="paragraph">
+<p>Il workflow CI è progettato per validare ogni contributo al codice. Ecco la sua configurazione completa:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install ruff pytest pytest-mock
+
+    - name: Run Linting (Ruff)
+      run: ruff check .
+
+    - name: Run Tests (Pytest)
+      run: pytest</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_analisi_delle_fasi_ci">Analisi delle fasi CI</h3>
+<div class="sect3">
+<h4 id="_attivatori_on">Attivatori (<code>on</code>)</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Il pipeline si attiva su: - Ogni push sul ramo`main` - Ogni pull request verso`main`</p>
+</div>
+<div class="paragraph">
+<p>Questo approccio garantisce che il codice principale rimanga stabile e che qualsiasi contributo sia convalidato prima dell&#8217;integrazione.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_ambiente_di_esecuzione">Ambiente di esecuzione</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">runs-on: ubuntu-latest</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Ubuntu Latest offre un buon compromesso tra prestazioni, costo e compatibilità per la maggior parte dei progetti Python.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_3_checkout_del_codice">3. Checkout del codice</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- name: Checkout code
+  uses: actions/checkout@v4</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>L&#8217;azione`checkout@v4`recupera il codice sorgente del repository. La versione v4 apporta miglioramenti delle prestazioni e della sicurezza.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_4_configurazione_python">4. Configurazione Python</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- name: Set up Python
+  uses: actions/setup-python@v5
+  with:
+    python-version: '3.x'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>L&#8217;uso di&#8217;3.x'`Permette di utilizzare automaticamente l&#8217;ultima versione stabile di Python 3, semplificando la manutenzione.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_installazione_delle_dipendenze">Installazione delle dipendenze</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- name: Install dependencies
+  run: |
+    python -m pip install --upgrade pip
+    pip install -r requirements.txt
+    pip install ruff pytest pytest-mock</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Questa fase: Aggiorna pip all&#8217;ultima versione Installa le dipendenze del progetto - Aggiungi gli strumenti di sviluppo (linting e test)</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_6_linting_con_ruff">6. Linting con Ruff</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- name: Run Linting (Ruff)
+  run: ruff check .</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Ruff</strong>è un linter Python ultra rapido scritto in Rust. Combina le funzionalità di diversi strumenti (Flake8, Black, isort) in un unico strumento potente.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_7_esecuzione_dei_test">7. Esecuzione dei Test</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- name: Run Tests (Pytest)
+  run: pytest</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Pytest esegue l&#8217;intera suite di test, garantendo che le modifiche non introducano regressioni.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configurazione_del_pipeline_di_distribuzione_cd">Configurazione del pipeline di distribuzione (CD)</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_struttura_del_workflow_cd">Struttura del Workflow CD</h3>
+<div class="paragraph">
+<p>Il flusso di lavoro CD si attiva solo durante le release di GitHub e automatizza la pubblicazione su PyPI :</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">name: Publish to PyPI
+
+on:
+  release:
+    types:
+      - published
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install setuptools wheel twine
+
+    - name: Build and publish
+      env:
+        TWINE_USERNAME: __token__
+        TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+      run: |
+        python setup.py sdist bdist_wheel
+        twine upload dist/*</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_analisi_delle_fasi_cd">Analisi delle fasi CD</h3>
+<div class="sect3">
+<h4 id="_grilletto_release">Grilletto Release</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">on:
+  release:
+    types:
+      - published</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Il pipeline CD si attiva solo al momento della pubblicazione di una release su GitHub. Questo approccio garantisce un controllo preciso dei deployment.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_2_installazione_degli_strumenti_di_build">2. Installazione degli Strumenti di Build</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">pip install setuptools wheel twine</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>setuptools</strong>Strumenti di packaging Python - <strong>ruota</strong>Formato di distribuzione Python moderno - <strong>spago</strong>Strumento sicuro per uploader verso PyPI</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_3_configurazione_dellautenticazione">3. Configurazione dell&#8217;autenticazione</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">env:
+  TWINE_USERNAME: __token__
+  TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>L&#8217;autenticazione utilizza un token API PyPI memorizzato come segreto GitHub, più sicuro delle credenziali tradizionali.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_costruzione_e_pubblicazione">Costruzione e Pubblicazione</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">run: |
+  python setup.py sdist bdist_wheel
+  twine upload dist/*</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>sdist`Crea una distribuzione sorgente - `bdist_wheel</code>: Crea una wheel (distribuzione binaria) - `twine upload`Pubblica le distribuzioni su PyPI</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configurazione_del_pacchetto_python">Configurazione del Pacchetto Python</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_struttura_del_setup_py">Struttura del setup.py</h3>
+<div class="paragraph">
+<p>Affinché la pipeline funzioni, il tuo progetto deve includere un file`setup.py` :</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">from setuptools import setup, find_packages
+
+with open("README.adoc", "r", encoding="utf-8") as fh:
+    long_description = fh.read()
+
+setup(
+    name="playlist-downloader",
+    version="1.0.0",
+    author="Votre Nom",
+    author_email="votre.email@example.com",
+    description="CLI tool for managing YouTube playlists",
+    long_description=long_description,
+    long_description_content_type="text/plain",
+    url="https://github.com/cheroliv/playlist-downloader",
+    packages=find_packages(),
+    classifiers=[
+        "Development Status :: 4 - Beta",
+        "Intended Audience :: Developers",
+        "License :: OSI Approved :: MIT License",
+        "Operating System :: OS Independent",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.8",
+        "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+    ],
+    python_requires="&gt;=3.8",
+    install_requires=[
+        "typer&gt;=0.9.0",
+        "yt-dlp&gt;=2023.1.6",
+        "google-api-python-client&gt;=2.70.0",
+        "google-auth-oauthlib&gt;=0.7.1",
+        "pymonad&gt;=2.4.0",
+        "pyyaml&gt;=6.0",
+    ],
+    entry_points={
+        "console_scripts": [
+            "playlist-downloader=cli:app",
+        ],
+    },
+)</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_punti_chiave_del_setup_py">Punti chiave del setup.py</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Metadati</strong>Nome, versione, autore, descrizione</p>
+</li>
+<li>
+<p><strong>dipendenze</strong>Elenco dei pacchetti richiesti</p>
+</li>
+<li>
+<p><strong>Punti di ingresso</strong>: Comandi CLI esposti</p>
+</li>
+<li>
+<p><strong>classificatori</strong>Metadati per PyPI</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sicurezza_con_i_segreti_di_github">Sicurezza con i segreti di GitHub</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_configurazione_del_token_pypi">Configurazione del token PyPI</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Creare un token API su PyPI</strong> :</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Accedi a PyPI - Vai in Impostazioni account &gt; Token API Crei un nuovo token con i permessi appropriati</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Aggiungere il segreto in GitHub</strong>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Impostazioni del repository &gt; Segreti e variabili &gt; Azioni - Crea un nuovo segreto chiamato`PYPI_API_TOKEN` - Incolla il tuo token PyPI</p>
+</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="images/secrets-flow.svg" alt="secrets flow" width="920" height="429">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_workflow_di_deployamento_completo">Workflow di Deployamento Completo</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_sequenza_di_distribuzione">Sequenza di Distribuzione</h3>
+<div class="imageblock">
+<div class="content">
+<img src="images/deployment-sequence.svg" alt="deployment sequence" width="1125" height="672">
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_stati_del_pipeline">Stati del Pipeline</h3>
+<div class="imageblock">
+<div class="content">
+<img src="images/pipeline-states.svg" alt="pipeline states" width="1155" height="413">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_buone_pratiche_e_ottimizzazioni">Buone Pratiche e Ottimizzazioni</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_gestione_delle_versioni">Gestione delle Versioni</h3>
+<div class="paragraph">
+<p>Usate tag Git semantici :</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">git tag -a v1.2.3 -m "Release version 1.2.3"
+git push origin v1.2.3</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_2_test_di_matrice">2. Test di Matrice</h3>
+<div class="paragraph">
+<p>Per testare su più versioni di Python :</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">strategy:
+  matrix:
+    python-version: [3.8, 3.9, "3.10", "3.11"]</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_3_cache_delle_dipendenze">3. Cache delle dipendenze</h3>
+<div class="paragraph">
+<p>Accelera le build con la cache:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- name: Cache pip dependencies
+  uses: actions/cache@v3
+  with:
+    path: ~/.cache/pip
+    key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_4_ambienti_di_distribuzione">4. Ambienti di distribuzione</h3>
+<div class="paragraph">
+<p>Utilizza gli ambienti GitHub per le distribuzioni controllate :</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">jobs:
+  deploy:
+    environment: production
+    runs-on: ubuntu-latest</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_caso_duso_e_architettura">Caso d&#8217;Uso e Architettura</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_diagramma_dei_casi_duso">Diagramma dei casi d&#8217;uso</h3>
+<div class="imageblock">
+<div class="content">
+<img src="images/use-cases.svg" alt="use cases" width="528" height="457">
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_architettura_della_distribuzione">Architettura della distribuzione</h3>
+<div class="imageblock">
+<div class="content">
+<img src="images/deployment-architecture.svg" alt="deployment architecture" width="793" height="912">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sorveglianza_e_debug">Sorveglianza e debug</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_log_e_monitoraggio">Log e Monitoraggio</h3>
+<div class="paragraph">
+<p>GitHub Actions fornisce log dettagliati per ogni passaggio. Per eseguire il debug :</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Esaminate i log</strong>di ogni step</p>
+</li>
+<li>
+<p><strong>Attiva il debug</strong>con`ACTIONS_STEP_DEBUG`</p>
+</li>
+<li>
+<p><strong>Utilizzate artefatti</strong>per salvare i file di build</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- name: Upload build artifacts
+  uses: actions/upload-artifact@v3
+  if: failure()
+  with:
+    name: build-logs
+    path: build/</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_notifiche">Notifiche</h3>
+<div class="paragraph">
+<p>Aggiungi notifiche Slack o e-mail :</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- name: Notify on failure
+  if: failure()
+  uses: 8398a7/action-slack@v3
+  with:
+    status: ${{ job.status }}
+    webhook_url: ${{ secrets.SLACK_WEBHOOK }}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_conclusione">Conclusione</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>L&#8217;implementazione di una pipeline CI/CD robusta con GitHub Actions trasforma radicalmente l&#8217;esperienza di sviluppo. Automatizzando il linting, i test e il deployment, voi :</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Riducete gli errori</strong>in produzione - <strong>Accelerate i cicli</strong>di sviluppo - <strong>Migliorate la fiducia</strong>nelle vostre release - <strong>Facilitate la collaborazione</strong>in squadra</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Questo pipeline può essere adattato a diversi tipi di progetti Python regolando gli strumenti di linting, i framework di test o le destinazioni di distribuzione.</p>
+</div>
+<div class="paragraph">
+<p>L&#8217;investimento iniziale nella configurazione di questi flussi di lavoro è rapidamente ammortizzato dal risparmio di tempo e dalla riduzione degli errori manuali durante i rilasci.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_risorse_complementari">Risorse Complementari</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://docs.github.com/en/actions">Documentazione di GitHub Actions</a> - <a href="https://packaging.python.org/">Guida al packaging di Python</a> - <a href="https://docs.pytest.org/">Documentazione Pytest</a> - <a href="https://docs.astral.sh/ruff/">Documentazione Ruff</a> - <a href="https://twine.readthedocs.io/">Documentazione Twine</a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>✅ Pipeline funzionante raggiunto! Ora hai un semplice pipeline CI/CD che ti permette di automatizzare i tuoi test e di pubblicare il tuo pacchetto Python su PyPI direttamente da GitHub Actions.</p>
+</div>
+<div class="paragraph">
+<p>Tuttavia, questo pipeline rimane volontariamente minimalista. Non copre ancora alcuni aspetti indispensabili in un contesto professionale :</p>
+</div>
+<div class="paragraph">
+<p>Test multi-versioni di Python,</p>
+</div>
+<div class="paragraph">
+<p>Analisi di sicurezza automatica</p>
+</div>
+<div class="paragraph">
+<p>Distribuzione progressiva tramite Test PyPI,</p>
+</div>
+<div class="paragraph">
+<p>Monitoraggio e metriche del pipeline,</p>
+</div>
+<div class="paragraph">
+<p>Automazione del versionamento e integrazione delle migliori pratiche moderne (pyproject.toml).</p>
+</div>
+<div class="paragraph">
+<p>Nella prossima parte, passeremo al livello successivo. Imparerete a trasformare questo pipeline di base in una vera catena di distribuzione industriale, robusta e sicura, pronta per progetti Python di produzione.</p>
+</div>
+</div>
+</div></div>
+
+            <!-- Articles connexes (liens internes SEO) -->
+            
+                
+                    <section class="mt-5 pt-4 border-top">
+                        <h2 class="h4 mb-3">Articoli correlati</h2>
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0126_hyperframes_asciidoc_video_post.html" class="fw-semibold">HyperFrames-Gradle : Trasformare l&#39;AsciiDoc in Video MP4</a>
+                                    <br/><small class="text-muted">31 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0125_audit_conso_opencode_methodologie_comparaison_prix_llm_post.html" class="fw-semibold">Audit de ma Consommation LLM : SQLite, OpenCode, Ollama Cloud, et Pourquoi Mon Abonnement Pro Éclate le Marché Mondial</a>
+                                    <br/><small class="text-muted">18 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0124_architecture_plugin_gradle_racine_consommateur_independant_post.html" class="fw-semibold">L&#39;Architettura « Plugin Indipendente + Radice Consumatore »: Perché i miei Build Gradle si Raddoppiano</a>
+                                    <br/><small class="text-muted">14 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0123_knowledge_graph_moteur_recommandation_articles_connexes_post.html" class="fw-semibold">Le Knowledge Graph comme moteur de recommandation : comment j&#39;ai tué les « articles connexes » chronologiques</a>
+                                    <br/><small class="text-muted">12 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                    </section>
+                
+            
+
+            <!-- Section Commentaires Disqus -->
+            <section id="disqus_thread" class="mt-5"></section>
+            <script>
+                /*<![CDATA[*/
+                var disqus_identifier = "blog\/2025\/0085_pypi_cicd_part_1_post.html";
+
+                (({disqus_shortname, document}) => {
+                    injectScript('//' + disqus_shortname + '.disqus.com/embed.js');
+                    injectScript('//' + disqus_shortname + '.disqus.com/count.js');
+
+                    function injectScript(url) {
+                        const s = document.createElement('script');
+                        s.async = true;
+                        s.src = url;
+                        (document.head || document.body).appendChild(s);
+                    }
+                })({'disqus_shortname': 'cheroliv', 'document': document});
+                /*]]>*/
+            </script>
+            <noscript>
+                <div class="alert alert-warning">
+                    Si prega di abilitare JavaScript per vedere i
+                    <a href="https://disqus.com/?ref_noscript" class="alert-link">commenti gestiti da Disqus</a>.
+                </div>
+            </noscript>
+
+        </article>
+    </main>
+</div>
+
+<div>
+    <!-- Footer -->
+    <footer class="enhanced-footer" data-pagefind-ignore>
+        <div class="container">
+            <div class="row">
+                <!-- Brand Section -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="fw-bold">
+                        <i class="bi bi-code-slash me-2"></i>
+                        CHEROLIV
+                    </h5>
+                    <p class="footer-description">
+                        Sviluppatore formatore specializzato in ingegneria didattica.
+                        Progettazione di soluzioni e-learning innovative per trasformare l'apprendimento.
+                    </p>
+                    <div class="social-icons">
+                        <a href="https://github.com/cheroliv" target="_blank" aria-label="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <!--                        <a href="#" aria-label="LinkedIn">-->
+                        <!--                            <i class="fab fa-linkedin-in"></i>-->
+                        <!--                        </a>-->
+                        <!--                        <a href="#" aria-label="Twitter">-->
+                        <!--                            <i class="fab fa-twitter"></i>-->
+                        <!--                        </a>-->
+                        <a href="feed.xml" aria-label="Feed RSS">
+                            <i class="fas fa-rss"></i>
+                        </a>
+                        <a href="../../index.html#contact" aria-label="Contatti">
+                            <i class="fas fa-paper-plane"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">Navigazione</h6>
+                    <ul class="footer-links">
+                        <li><a href="../../index.html"><i class="bi bi-chevron-right"></i>Home</a></li>
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#about'"><i class="bi bi-chevron-right"></i>À propos</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'index.html#services'"><i class="bi bi-chevron-right"></i>Services</a></li>-->
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#portfolio'"><i class="bi bi-chevron-right"></i>Portfolio</a></li>-->
+                        <li><a href="../../blog.html"><i class="bi bi-chevron-right"></i>Blog</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">Risorse</h6>
+                    <ul class="footer-links">
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#formations'"><i class="bi bi-book"></i>Formations</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'blog.html'"><i class="bi bi-journal-text"></i>Articles</a></li>-->
+                        <li><a href="../../archive.html"><i class="bi bi-archive"></i>Archivi</a></li>
+<!--                        <li><a><i class="bi bi-journal-bookmark"></i>Mémos</a></li>-->
+                        <li><a href="https://pages-content.github.io/slides/" target="_blank"><i class="fa-regular fa-file-powerpoint"></i> diapositive</a></li>
+                        <li><a href="https://talaria-formation.github.io/formations/index.html" target="_blank"><i class="fa-solid fa-graduation-cap"></i> formazioni</a></li>
+                        <li><a href="https://cccp.education/magic-stick/" target="_blank"><i class="fa-brands fa-linux"></i> chiavetta avviabile</a></li>
+                        <!--                        <li><a href="#"><i class="bi bi-file-earmark-pdf"></i>Documentation</a></li>-->
+                        <!--                        <li><a href="#"><i class="bi bi-youtube"></i>Tutoriels vidéo</a></li>-->
+                    </ul>
+                </div>
+
+                <!-- Contact Section -->
+<!--                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">-->
+<!--                    <h6 class="fw-bold">Me contacter</h6>-->
+<!--                    <p class="mb-3">Une question ? Un projet ? N'hésitez pas à me contacter.</p>-->
+<!--                    <ul class="contact-info">-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-envelope-fill"></i>-->
+<!--                            <a th:href="${content.rootpath} + 'index.html#contact'">-->
+<!--                                Formulaire de contact-->
+<!--                            </a>-->
+<!--                        </li>-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-clock-fill"></i>-->
+<!--                            <span>Réponse sous 24-48h</span>-->
+<!--                        </li>-->
+<!--                    </ul>-->
+<!--                </div>-->
+
+                <!-- Location Section -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="fw-bold">Posizione</h6>
+                    <p class="mb-3">Con sede nell'area di Parigi, interventi possibili in Francia e a distanza.</p>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span>Île-de-France, Francia</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-globe"></i>
+                            <span>Smart working disponibile</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-pin-map-fill"></i>
+                            <span>Spostamenti in Francia</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <hr class="footer-divider">
+            <div class="footer-bottom">
+                <p>&copy; 2018-<span>2026</span> Cheroliv. Tutti i diritti riservati.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <!-- Firebase JS SDK (modular) — modulepreload avec SRI (les import ES n'acceptent pas integrity) -->
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js" integrity="sha384-P+iFrwsiok461zJMFNzaLCJ6d5taHsN2f/1LvJIbpS0rtmujFeLbSOgCXf/crZvt" crossorigin="anonymous">
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js" integrity="sha384-6QxeL5G6MDbdIGSX2HReBbwKEUGqiWqrrPjOdXy5yiS4yusI+qIuowuPhggbLsPm" crossorigin="anonymous">
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDa6zTpcWtA3qZarwK7Z7oMXxjxD33np3c",
+            authDomain: "cheroliv-contact.firebaseapp.com",
+            projectId: "cheroliv-contact",
+            storageBucket: "cheroliv-contact.firebasestorage.app",
+            messagingSenderId: "165984851604",
+            appId: "1:165984851604:web:6f99abe1747c81fa718681"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.__FIREBASE__ = { db, collection, addDoc, serverTimestamp };
+    </script>
+    <!-- highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/go.min.js" integrity="sha384-HdearVH8cyfzwBIQOjL/6dSEmZxQ5rJRezN7spps8E7iu+R6utS8c2ab0AgBNFfH" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js" integrity="sha384-Tm1Og6d1FV5GOFgkfZWi7DcSeMEA05xEeZfifgFC5IH6xxfoXwg5PaNNxrX4yinC" crossorigin="anonymous"></script>
+    <script>hljs.highlightAll();</script>
+    <!-- intl-tel-input JS -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/js/intlTelInput.min.js" integrity="sha384-tu2ddrBDiy1H44Ve2/1KjirLOOghLqZja42n/44oo+uDwcXF5oaxhu6Xi2zZr9nE" crossorigin="anonymous"></script>
+    <!-- Custom JS -->
+    <script src="../../js/script.js"></script>
+    <script src="../../js/contact.js"></script>
+    <script src="../../js/search-pagefind.js"></script>
+<!-- CONTACT-SEC: bakery — Turnstile API (async, non bloquant) -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</div>
+</body>
+</html>
