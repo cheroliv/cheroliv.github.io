@@ -1,0 +1,1257 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>滑动窗口与冷潮：当 Agent 上下文爆炸且必须无损归档时 — Cheroliv</title>
+
+    
+        <link rel="canonical" href="https://cheroliv.com/zh/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+
+        <!-- che-i18n:hreflang:start -->
+        
+            <link rel="alternate" hreflang="fr" href="https://cheroliv.com/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="en" href="https://cheroliv.com/en/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="zh" href="https://cheroliv.com/zh/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="hi" href="https://cheroliv.com/hi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="es" href="https://cheroliv.com/es/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ar" href="https://cheroliv.com/ar/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="bn" href="https://cheroliv.com/bn/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="pt" href="https://cheroliv.com/pt/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ru" href="https://cheroliv.com/ru/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ur" href="https://cheroliv.com/ur/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="it" href="https://cheroliv.com/it/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="nl" href="https://cheroliv.com/nl/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="de" href="https://cheroliv.com/de/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="el" href="https://cheroliv.com/el/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="tr" href="https://cheroliv.com/tr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="vi" href="https://cheroliv.com/vi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="th" href="https://cheroliv.com/th/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="id" href="https://cheroliv.com/id/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ko" href="https://cheroliv.com/ko/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="ja" href="https://cheroliv.com/ja/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="sr" href="https://cheroliv.com/sr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="fa" href="https://cheroliv.com/fa/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+            <link rel="alternate" hreflang="x-default" href="https://cheroliv.com/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+        
+        <!-- che-i18n:hreflang:end -->
+
+        <!-- Open Graph -->
+        <meta property="og:site_name" content="Cheroliv"/>
+        <meta property="og:title" content="滑动窗口与冷潮：当 Agent 上下文爆炸且必须无损归档时 — Cheroliv"/>
+        <meta property="og:description" content="经过数月 Opencode 会话后，治理文件急剧膨胀。5200 行被自动加载。我正在构想一种滑动窗口和“相同冷波”机制，以保持轻量的活跃上下文而不丢失任何内容。"/>
+        <meta property="og:type" content="article"/>
+        <meta property="og:url" content="https://cheroliv.com/zh/blog/2026/0110_mecanisme_backup_contexte_agent_post.html"/>
+        <meta property="og:locale" content="zh_CN"/>
+        <meta property="og:image" content="https://cheroliv.com/og-images/fr/blog/2026/0110_mecanisme_backup_contexte_agent_post.png"/>
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary"/>
+        <meta name="twitter:title" content="滑动窗口与冷潮：当 Agent 上下文爆炸且必须无损归档时 — Cheroliv"/>
+        <meta name="twitter:description" content="经过数月 Opencode 会话后，治理文件急剧膨胀。5200 行被自动加载。我正在构想一种滑动窗口和“相同冷波”机制，以保持轻量的活跃上下文而不丢失任何内容。"/>
+        <meta name="twitter:image" content="https://cheroliv.com/og-images/fr/blog/2026/0110_mecanisme_backup_contexte_agent_post.png"/>
+        <meta name="description" content="经过数月 Opencode 会话后，治理文件急剧膨胀。5200 行被自动加载。我正在构想一种滑动窗口和“相同冷波”机制，以保持轻量的活跃上下文而不丢失任何内容。"/>
+    
+
+    <!-- RSS feed autodiscovery -->
+    <link rel="alternate" type="application/rss+xml" title="Cheroliv — RSS 馈送" href="https://cheroliv.com/feed.xml"/>
+
+    <script>
+        // IIFE to avoid polluting global scope
+        (function() {
+          try {
+            const theme = localStorage.getItem('preferred-theme');
+            if (theme) {
+              document.documentElement.setAttribute('data-bs-theme', theme);
+            }
+          } catch (e) {
+            // Reading from localStorage can fail in private browsing mode on some browsers
+            console.warn('Could not set theme from localStorage', e);
+          }
+        })();
+    </script>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet" integrity="sha384-Bk5cbLkZQ5raZ0+H2/+VbfYx3WpvxvQK4zqXZr7sYODuaX7bKXoSOnipQxkaS8sv" crossorigin="anonymous" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- intl-tel-input CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/css/intlTelInput.css" integrity="sha384-huckmaRY7yjByQizNg4/mcNFFWSCC1CCl6aFYN9cGKc7zuKh7+XNuoSpLwyEgCmk" crossorigin="anonymous">
+
+    <!-- highlight.js: theme will be managed dynamically by script.js -->
+    <link id="highlight-js-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/default.min.css" integrity="sha384-4Y0nObtF3CbKnh+lpzmAVdAMtQXl+ganWiiv73RcGVdRdfVIya8Cao1C8ZsVRRDz" crossorigin="anonymous">
+
+    <!-- Custom CSS -->
+    <link href="../../css/styles.css?v=20261109-2" rel="stylesheet" />
+
+    <link href="../../css/asciidoctor.css" rel="stylesheet"/>
+
+
+
+    <!-- Favicon -->
+    <link rel="shortcut icon"
+          href="../../img/cheroliv_logo_icon.png"/>
+
+
+
+    <!-- Meta tags pour SEO -->
+    <meta name="author" content="Cheroliv"/>
+
+    <!-- Duplicate content mitigation: pilot-batch mirrors the main blog -->
+    
+
+    <!-- Structured data: WebSite + Person -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://cheroliv.com/#website",
+          "url": "https://cheroliv.com/",
+          "name": "Cheroliv - 开发者讲师 | 教学工程",
+          "inLanguage": "zh",
+          "publisher": { "@id": "https://cheroliv.com/#person" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://cheroliv.com/#person",
+          "name": "Cheroliv",
+          "url": "https://cheroliv.com/",
+          "jobTitle": "开发者讲师 | 教学工程",
+          "sameAs": [ "https://github.com/cheroliv" ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+<div class="main-content-wrapper">
+    <div>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top" data-pagefind-ignore>
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="../../index.html#home">
+                <i class="bi bi-code-slash me-2"></i>
+                Cheroliv
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="切换导航">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-start">
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#home' : content.rootpath + 'index.html#home'}">主页</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#about' : content.rootpath + 'index.html#about'}">À propos</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#services' : content.rootpath + 'index.html#services'}">Services</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#expertises' : content.rootpath + 'index.html#expertise'}">专长</a> -->
+<!--                    </li> -->
+<!--                    <li class="nav-item"> -->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#formations' : content.rootpath + 'index.html#formations'}">Formations</a>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#portfolio' : content.rootpath + 'index.html#portfolio'}">Portfolio</a>-->
+<!--                    </li>-->
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../blog.html">博客</a>
+                    </li>
+<!--                    <li class="nav-item dropdown">-->
+<!--                        <a class="nav-link dropdown-toggle"-->
+<!--                           href="#"-->
+<!--                           id="memosDropdown"-->
+<!--                           role="button"-->
+<!--                           data-bs-toggle="dropdown"-->
+<!--                           aria-expanded="false">-->
+<!--                            <i class="fa-duotone fa-memo"></i> Memos-->
+<!--                        </a>-->
+<!--                        <ul class="dropdown-menu" aria-labelledby="memosDropdown">-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0052_memo_jvm_post.html'}"><i class="fa-brands fa-java"></i> jvm</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0053_memo_kotlin_post.html'}"><i class="fa-brands fa-korvue"></i> kotlin</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0047_memo_gradle_post.html'}"><i class="fa-solid fa-industry"></i> gradle</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0060_memo_js_post.html'}"><i class="fa-brands fa-square-js"></i> javascript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0063_memo_ts_post.html'}"><i class="fa-brands fa-square-js"></i> typescript</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0062_memo_css_post.html'}"><i class="fa-brands fa-css3-alt"></i> css</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0061_memo_html_post.html'}"><i class="fa-brands fa-html5"></i> html</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2023/0066_memo_python_post.html'}"><i class="fa-brands fa-python"></i> python</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0021_memo_git_post.html'}"><i class="fa-brands fa-git-alt"></i> git</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2021/0030_memo_linux_post.html'}"><i class="fa-brands fa-linux"></i> linux</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0054_memo_cadrage_post.html'}"><i class="fa-solid fa-arrows-split-up-and-left"></i> cadrage</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2022/0031_memo_design_system_post.html'}"><i class="fa-solid fa-pencil"></i> design system</a></li>-->
+<!--                            <li><a class="dropdown-item" th:href="@{${content.rootpath} + 'blog/2020/0016_asciidoc_markdown_memo_post.html'}"><i class="fa-brands fa-markdown"></i> asciidoc/markdown</a></li>-->
+<!--                        </ul>-->
+<!--                    </li>-->
+<!--                    <li class="nav-item">-->
+<!--                        <a class="nav-link" th:href="${isIndexPage ? '#contact' : content.rootpath + 'index.html#contact'}">Contact</a>-->
+<!--                    </li>-->
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="../../index.html#contact">联系</a>
+                    </li>
+                </ul>
+                <!-- Theme Switcher moved outside the ul for simpler flexbox calculation -->
+                <div class="nav-item dropdown theme-switcher-container ms-lg-3">
+                    <button class="btn btn-outline-secondary dropdown-toggle theme-dropdown-btn"
+                            type="button"
+                            id="themeDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="选择界面主题">
+                        <i class="bi bi-sun"></i>
+                        <span id="current-theme" class="visually-hidden">清晰</span>
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="themeDropdown">
+                        <li><button class="dropdown-item theme-option"
+                                    type="button"
+                                    data-theme="light">
+                            <i class="bi bi-sun me-2"></i>浅色
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="dark">
+                            <i class="bi bi-moon me-2"></i>深色
+                        </button></li>
+                        <li><button class="dropdown-item theme-option" type="button" data-theme="high-contrast">
+                            <i class="bi bi-circle-half me-2"></i>高对比度
+                        </button></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:start -->
+                <div class="nav-item dropdown lang-switcher-container ms-lg-2">
+                    <button class="btn btn-outline-secondary dropdown-toggle lang-dropdown-btn"
+                            type="button"
+                            id="langDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="选择语言">
+                        <span class="me-1">🇨🇳</span>
+                        <span class="ms-1">ZH</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
+                        <li><a class="dropdown-item lang-option" href="../../../en/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="en">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇧</span>English
+                        </a></li>
+                        <li><a class="dropdown-item lang-option active" href="0110_mecanisme_backup_contexte_agent_post.html" data-lang="zh">
+                            <span class="lang-flag me-2" aria-hidden="true">🇨🇳</span>中文
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../hi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="hi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇳</span>हिन्दी
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../es/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="es">
+                            <span class="lang-flag me-2" aria-hidden="true">🇪🇸</span>Español
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="fr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇫🇷</span>Français
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ar/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ar">
+                            <span class="lang-flag me-2" aria-hidden="true">🇸🇦</span>العربية
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../bn/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="bn">
+                            <span class="lang-flag me-2" aria-hidden="true">🇧🇩</span>বাংলা
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../pt/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="pt">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇹</span>Português
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ru/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ru">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇺</span>Русский
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ur/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ur">
+                            <span class="lang-flag me-2" aria-hidden="true">🇵🇰</span>اردو
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../it/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="it">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇹</span>Italiano
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../nl/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="nl">
+                            <span class="lang-flag me-2" aria-hidden="true">🇳🇱</span>Nederlands
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../de/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="de">
+                            <span class="lang-flag me-2" aria-hidden="true">🇩🇪</span>Deutsch
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../el/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="el">
+                            <span class="lang-flag me-2" aria-hidden="true">🇬🇷</span>Ελληνικά
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../tr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="tr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇷</span>Türkçe
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../vi/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="vi">
+                            <span class="lang-flag me-2" aria-hidden="true">🇻🇳</span>Tiếng Việt
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../th/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="th">
+                            <span class="lang-flag me-2" aria-hidden="true">🇹🇭</span>ไทย
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../id/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="id">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇩</span>Bahasa Indonesia
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ko/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ko">
+                            <span class="lang-flag me-2" aria-hidden="true">🇰🇷</span>한국어
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../ja/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="ja">
+                            <span class="lang-flag me-2" aria-hidden="true">🇯🇵</span>日本語
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../sr/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="sr">
+                            <span class="lang-flag me-2" aria-hidden="true">🇷🇸</span>Srpski
+                        </a></li>
+                        <li><a class="dropdown-item lang-option" href="../../../fa/blog/2026/0110_mecanisme_backup_contexte_agent_post.html" data-lang="fa">
+                            <span class="lang-flag me-2" aria-hidden="true">🇮🇷</span>فارسی
+                        </a></li>
+                    </ul>
+                </div>
+<!-- che-i18n:lang-switcher:end -->
+            </div>
+        </div>
+    </nav>
+</div>
+    <main class="container main-content-padding" id="main-content">
+        <article>
+            <script type="application/ld+json">
+                {
+                  "@context": "https://schema.org",
+                  "@graph": [
+                    {
+                      "@type": "Article",
+                      "mainEntityOfPage": { "@type": "WebPage", "@id": "https:\/\/cheroliv.com\/blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html"},
+                      "headline": "\u6ED1\u52A8\u7A97\u53E3\u4E0E\u51B7\u6F6E\uFF1A\u5F53 Agent \u4E0A\u4E0B\u6587\u7206\u70B8\u4E14\u5FC5\u987B\u65E0\u635F\u5F52\u6863\u65F6",
+                      "description": "\u7EE7\u6211\u7684\u667A\u80FD\u4F53\u6CBB\u7406\u7B56\u7565\u4E4B\u540E\u3002\u5F53150\u591A\u4E2A\u4F1A\u8BDD\u5BFC\u81F4\u4E0A\u4E0B\u6587\u7206\u70B8\u65F6\uFF0C\u6211\u6784\u60F3\u4E86\u4E00\u79CD\u57FA\u4E8E\u70ED\/\u6E29\/\u51B7\u5B58\u50A8\u6A21\u5F0F\u7684\u5907\u4EFD\u673A\u5236\u2014\u2014\u4E0D\u4E22\u5931\u4EFB\u4F55\u5185\u5BB9\uFF0C\u4E0D\u6539\u53D8\u6570\u636E\u96C6\u7684\u539F\u8C8C\u3002",
+                      "datePublished": "2026-04-26",
+                      "dateModified": "2026-04-26",
+                      "author": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv", "url": "https://cheroliv.com/" },
+                      "publisher": { "@type": "Person", "@id": "https://cheroliv.com/#person", "name": "Cheroliv" },
+                      "url": "https:\/\/cheroliv.com\/blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html",
+                      "inLanguage": "zh"
+                    },
+                    {
+                      "@type": "BreadcrumbList",
+                      "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "主页", "item": "https:\/\/cheroliv.com\/"},
+                        { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https:\/\/cheroliv.com\/blog.html"},
+                        { "@type": "ListItem", "position": 3, "name": "\u6ED1\u52A8\u7A97\u53E3\u4E0E\u51B7\u6F6E\uFF1A\u5F53 Agent \u4E0A\u4E0B\u6587\u7206\u70B8\u4E14\u5FC5\u987B\u65E0\u635F\u5F52\u6863\u65F6", "item": "https:\/\/cheroliv.com\/blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html"}
+                      ]
+                    }
+                  ]
+                }
+            </script>
+            <header class="page-header mb-4">
+                <h1 class="h2">滑动窗口与冷潮：当 Agent 上下文爆炸且必须无损归档时</h1>
+                <p class="lead">
+                    <em>发布于 26 April 2026</em>
+                    
+                </p>
+            </header>
+
+            <div class="content" data-pagefind-body><div class="sect1">
+<h2 id="_摘要">摘要</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在单个项目上经过 48 次会话、总计 150 多次之后，我精心构建的 Eager/Lazy 治理系统开始不堪重负。本应轻量的代理文件，累计已达 5200 行。自动加载的上下文增长速度超过了我控制它的能力。这篇文章讲述了我如何构思出一种备份机制——介于滑动窗口与相同的冷波之间——以保持活跃上下文轻量，同时绝不丢失任何东西。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_信号5200_行">信号：5200 行</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>我正在进行 048 号会话，关于`magic-stick`，我的 Linux live ISO 构建项目。Opencode 看着我。一如既往，它在会话开始时自动加载了我的 Eager 文件——<code>AGENT.adoc</code>, <code>PROMPT_REPRISE.adoc</code>, <code>.agents/INDEX.adoc</code>. 没有异常。</p>
+</div>
+<div class="paragraph">
+<p>但有些不对劲。回复变慢了。推理变得更稀释。智能体会忘记两条消息前还摆在眼前的细节。</p>
+</div>
+<div class="paragraph">
+<p>我打开一个终端并输入：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">wc -l .agents/INDEX.adoc .agents/SESSIONS_HISTORY.adoc \
+  .agents/archives/COMPLETED_TASKS_ARCHIVE_2026-04.adoc</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>INDEX 有 260 行。SESSIONS_HISTORY 有 55 行。<strong>1756 用于 COMPLETED_TASKS_ARCHIVE</strong>。</p>
+</div>
+<div class="paragraph">
+<p>档案`sessions/`再添加约3200行。总计：<strong>5200行</strong>的上下文，这些上下文会以某种方式加载到智能体的临时大脑中。</p>
+</div>
+<div class="paragraph">
+<p>我在上一篇文章中理论化的 Eager/Lazy 策略确实有效——但它有一个我未曾预料到的先天缺陷：它没有<strong>没有老化机制</strong>每次会话都会向 INDEX 添加一行，向 COMPLETED_TASKS 添加一个段落，在 sessions/ 中添加一个文件。什么都永远不会离开。上下文是一个雪球，每次新会话都会越滚越大。</p>
+</div>
+<div id="diag-growth" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-85158bdde2ca70b46634693925b7f0d4.svg" alt="代理文件增长曲线——从会话1到48" width="387" height="734">
+</div>
+</div>
+<div class="paragraph">
+<p>这不是一个缺陷，而是会话结束流程的直接结果，该流程会一丝不苟地归档每一个细节。系统成了自身成功的受害者。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_诊断三重冗余">诊断：三重冗余</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>我请代理诊断问题。它的回答即时且精准。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+<col style="width: 5%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文件</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">线路</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">角色</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">问题</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/INDEX.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">260+</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EAGER（自动加载）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">从 001 开始的所有会话表 —<strong>每个会话 +1 行</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/SESSIONS_HISTORY.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">55</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EAGER</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">汇总表 —<strong>与 INDEX 冗余</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>COMPLETED_TASKS_ARCHIVE_2026-04.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1756</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EAGER（隐式）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">四月份所有场次的完整详情</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/sessions/*.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">~5200 total</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">LAZY（假定）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">个人档案，但<strong>未使用</strong>因为一切都已经在 COMPLETED_TASKS 中</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>代理识别出四个根本原因：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>COMPLETED_TASKS_ARCHIVE 吸收一切</strong>——而不是指向档案`.sessions/`，他会完整地复制每一次会话。</p>
+</li>
+<li>
+<p><strong>INDEX.adoc 充当完整的历史记录</strong>— “近期会话”表格包含 30+ 个条目。</p>
+</li>
+<li>
+<p><strong>SESSIONS_HISTORY.adoc 冗余</strong>— 与 <code>INDEX</code> 相同的信息，不同的格式。</p>
+</li>
+<li>
+<p><strong>LAZY 规则未遵守</strong>— COMPLETED_TASKS 隐式地为 EAGER，因为它包含了一切。</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>他的提议很激进：将 <code>INDEX</code> 限制为 10 个会话，清空 <code>COMPLETED_TASKS</code>，将 <code>SESSIONS_HISTORY</code> 移至纯 <code>LAZY</code>。即时收益：<strong>~节省了1900行代码</strong>.</p>
+</div>
+<div class="paragraph">
+<p>这很干净、高效、合乎逻辑。但我对这种做法有个问题。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_为什么我拒绝了显而易见的解决方案">为什么我拒绝了显而易见的解决方案</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>智能体的解决方案是一位优化缓存的工程师的解决方案。限制。截断。删除冗余。</p>
+</div>
+<div class="paragraph">
+<p>但这些"冗余"并非如此。每个治理文件捕获一个<strong>不同的角度</strong>关于同一现实：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>索引</strong>\= 宏观视图，执行仪表板</p>
+</li>
+<li>
+<p><strong>SESSIONS_HISTORY</strong>线性时间顺序表，带刻痕</p>
+</li>
+<li>
+<p><strong>已完成任务归档</strong>\= 带指标的详细叙述</p>
+</li>
+<li>
+<p><strong>sessions/*.adoc</strong> = 个人归档，完整上下文</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>这不是愚蠢的复制。这是<strong>结构化多元视角</strong>. 这正是蒸馏所需要的——以便之后，一个人（或一个训练得更好的未来LLM）能够交叉比对各个角度并提取模式。</p>
+</div>
+<div class="paragraph">
+<p>想象一位数据科学家对你说：“让我们从6列中删掉3列，它们是相关的。”你怎么回答？相关性并不等于冗余，因为每一列捕捉的是同一现象的不同维度。正是这种维度上的丰富性使数据集具有可利用的价值。</p>
+</div>
+<div class="paragraph">
+<p>这是我的直觉。我捍卫它，对抗代理人的冷酷理性。</p>
+</div>
+<div class="paragraph">
+<p><em><em>_ 在我的构想中，我看不到沉默的大杂烩。我们不是把一切都塞进去，而是移动会话结束程序的结构化结果——每个文件都有其视角，其冗余实际上是丰富。正是这种多维材料将更有利于蒸馏。 </em>_</em></p>
+</div>
+<div class="paragraph">
+<p>该特工承受了这一击。随后纠正了自己。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_提案相同的寒潮">提案：相同的寒潮</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>于是，该智能体提出了一种更精细的机制，既符合我对丰富数据集的直觉，又解决了上下文爆炸的技术问题。</p>
+</div>
+<div class="paragraph">
+<p>原理很简单，直接借鉴了模式<strong>热存储/温存储/冷存储</strong>应用于档案管理：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>热门 (EAGER)</strong>\= INDEX 中最近的 10 个会话、会话 N+1 的 PROMPT_REPRISE、最近的 2 个会话文件</p>
+</li>
+<li>
+<p><strong>温暖（懒）</strong>\= 最近的 SESSIONS_HISTORY、SCRIPT_VERIFICATION、所有参考文档</p>
+</li>
+<li>
+<p><strong>冷（备份/）</strong>\= 所有其余部分，已移动<strong>完好无损</strong>，不进行转换，不重新索引</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">.agents/
+├── INDEX.adoc                         → Sessions N-9 à N (10 dernières)
+├── SESSIONS_HISTORY.adoc              → Sessions N-9 à N
+├── SCRIPT_VERIFICATION.adoc           → Dernière vérif (pas d'historique)
+├── PROMPT_REPRISE.adoc                → Session N+1 uniquement
+├── sessions/                          → Sessions N-1 à N uniquement
+└── backup/
+    └── Y2026-sessions-001-039/          ← Vague froide, COPIE INTÉGRALE
+        ├── INDEX.adoc                  → Sessions 001 à 039 (complet)
+        ├── SESSIONS_HISTORY.adoc       → Sessions 001 à 039 (complet)
+        ├── COMPLETED_TASKS_ARCHIVE.adoc → Sessions 001 à 039 (complet)
+        └── sessions/                   → 001.adoc, 002.adoc...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>该机制的关键：<strong>备份不是中央索引，而是过去那一波的忠实副本</strong>当超出10个活跃会话的界限时，什么都不删除。什么都不重新索引。什么都不合并。我们取用会话N-10时的 agent 文件包原样，并将其移入`backup/`.</p>
+</div>
+<div class="paragraph">
+<p>而活动文件则被截断：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>索引：仅最后10行（滑动窗口）</p>
+</li>
+<li>
+<p>SESSIONS_HISTORY：同上</p>
+</li>
+<li>
+<p>COMPLETED_TASKS_ARCHIVE：当前期间的新文件</p>
+</li>
+<li>
+<p>sessions/：仅最后 2 个会话</p>
+</li>
+</ul>
+</div>
+<div id="diag-hot-warm-cold" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-a8c30b3af7901803d0dbf0c80596f577.svg" alt="代理上下文的 Hot/Warm/Cold 架构 — EAGER/LAZY/backup" width="1581" height="922">
+</div>
+</div>
+<div class="paragraph">
+<p>直接收益巨大：<code>EAGER</code> 上下文从<strong><sub>5200行至</sub>300行</strong>. 除以17。未丢失任何一行历史数据。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_为什么这不是一个大杂烩">为什么这不是一个大杂烩</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>该智能体在其第一次迭代中担心`backup/`变成一个黑箱——一个把再也不会重读的文件扔进去的文件夹。这是一种合理的恐惧。但它建立在一种混淆之上。</p>
+</div>
+<div class="paragraph">
+<p>大杂烩就是把文件随手扔进去的时候<strong>无结构，无规范，无分组逻辑</strong>. 此处，备份按周期（Y2026-001-039）组织，且每个备份文件夹包含<strong>相同的结构</strong>那个档案`.agents/`活跃：INDEX, SESSIONS_HISTORY, COMPLETED_TASKS_ARCHIVE, sessions/.</p>
+</div>
+<div class="paragraph">
+<p>这不是一个大杂烩。这是一个<strong>带时间戳的快照</strong>甚至可以说，这是一种简化版的版本控制机制——只不过它并不对单个文件进行版本管理，而是对某一时刻的整套治理包进行版本管理。</p>
+</div>
+<div class="paragraph">
+<p>当您想找回旧信息时，不需要中央索引。您有两个选项：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>定向的`grep</strong>:`grep -r "zsh" backup/Y2026-001-039/`——并且您找到该时段内所有提及 zsh 的内容，无论从哪个角度（INDEX、SESSIONS_HISTORY、会话存档）。</p>
+</li>
+<li>
+<p><strong>手动重新集成</strong>：您临时将备份文件夹复制到活动上下文中，然后要求代理分析该特定时间段。</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>索引是隐含的。它就在文件本身的结构之中——每个文件从自己的角度而言已经是一个索引。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_书架隐喻">书架隐喻</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>为了让这个机制更直观，我将其概念化为三个架子：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>层架 1（EAGER）</strong>— 工作计划。我*现在*需要的东西。最近的 INDEX，PROMPT_REPRISE，绝对规则。轻量、即时、关键。</p>
+</li>
+<li>
+<p><strong>层架 2（LAZY）</strong>——查阅库。我可以按需调取的内容。技术参考资料、近期历史、流程。体量更大，但不加载到内存中。</p>
+</li>
+<li>
+<p><strong>地窖（backup/）</strong>——冷档案。所有已成过去但我不想丢弃的东西。智能体从不进入那里。人类想蒸馏时才会下去。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>该代理人最初提议了第四层架子——一个`index-backup.adoc`它会是 <code>LAZY</code>，并包含整个备份的目录。我拒绝了。在一个已经受线性增长困扰的系统中，这将是又一层冗余。归档文件的结构本身就已经是一个索引。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_双触发器传感器">双触发器传感器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>概念化是扎实的，但仍有一个盲点：<strong>到底什么时候触发轮换？</strong>最初的文章将其认定为一个开放问题。两天后，答案被编码进六个项目的治理文件中：一个双触发传感器。</p>
+</div>
+<div class="sect2">
+<h3 id="_自动触发器_n_10_0">自动触发器 — `N % 10 == 0</h3>
+<div class="paragraph">
+<p>第一个触发条件是数学性的。当会话编号是 10 的倍数——会话 10、20、30、40——时，备份轮换会在会话结束流程中自动执行，就在第 6 步之后。</p>
+</div>
+<div class="paragraph">
+<p>为什么是 10？这是两种相反力量之间的折中：窗口太短（5 次会话）会丢失连续性所需的上下文；窗口太长（20 次会话）则解决不了上下文臃肿的问题。十次会话，按照每天一到两次的节奏，大约覆盖一周的工作——足以让智能体记住最近的决策，又不至于让上下文爆炸。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_阈值触发器_500_行_eager">阈值触发器 — 500 行 EAGER</h3>
+<div class="paragraph">
+<p>第二个触发条件是动态的。与会话编号无关，如果累积的 EAGER 文件超过<strong>500行</strong>，旋转触发。</p>
+</div>
+<div class="paragraph">
+<p>这个阈值可防范会话异常高产的场景——在少量会话中写入大量内容。一个产出120行编辑内容的会话，使 COMPLETED_TASKS_ARCHIVE 膨胀的速度远快于一个修正两行的调试会话。500行的阈值，通过`wc -l .agents/INDEX.adoc .agents/archives/COMPLETED_TASKS_ARCHIVE_*.adoc PROMPT_REPRISE.adoc`，捕捉这种不对称性。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_手动触发器_rotation_backup">手动触发器 — `rotation backup</h3>
+<div class="paragraph">
+<p>最后，人类仍然掌握主动权。关键词`rotation backup`, <code>backup rotation</code> ou `lance la rotation backup`按需触发该流程，与会话结束无关。当感觉上下文变得沉重但尚未达到10的倍数时，或者想在开始新阶段之前归档一个工作阶段时，这很有用。</p>
+</div>
+<div id="diag-capteur-trigger" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-a050bc7176417d13c8b8da2fc6f01b44.svg" alt="备份旋转传感器的三个触发器——自动、阈值、手动" width="469" height="621">
+</div>
+</div>
+<div class="paragraph">
+<p>此图表展示了传感器在会话结束流程中的确切插入方式。第7步是可选的——仅在两个条件之一为真时才执行——但它始终会被*验证*。最终检查清单包括`[✅] 7. Backup roté (si applicable)`.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_闭环">闭环</h3>
+<div class="paragraph">
+<p>这个传感器闭合了上一篇文章打开的环路。Eager/Lazy 治理解决了两次会话之间的代理记忆问题。Hot/Warm/Cold 机制解决了记忆不断增长的问题。双触发器传感器解决了*何时*的问题——消除了人类监控上下文大小的心理负担。</p>
+</div>
+<div id="diag-boucle-fermee" class="imageblock">
+<div class="content">
+<img src="diag-plantuml-md5-2e20486328acd43c594720ab9e66a060.svg" alt="智能体治理的三个层次——Eager/Lazy、Hot/Warm/Cold、传感器" width="813" height="528">
+</div>
+</div>
+<div class="paragraph">
+<p>这三个层次在逻辑上层层叠加。第一层为智能体赋予记忆。第二层防止这种记忆令智能体窒息。第三层将记忆的维护自动化，使人类无需为此费心。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cheroliv_com_上的有效迁移">cheroliv.com 上的有效迁移</h3>
+<div class="paragraph">
+<p>该机制并未停留在理论层面。在`cheroliv.com`，首次备份轮换已于2026年4月29日执行——会话 -6 至 2 已迁移至`.agents/backup/Y2026-sessions-neg6-a-002/`：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1666%;">
+<col style="width: 4.1682%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文件</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">旋转前</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">旋转后</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">收益</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/INDEX.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">已列出 19 个会话</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10 次会话（3-12）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-9 个条目</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.agents/SESSIONS_HISTORY.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">18场会议</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10场会议</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-8 个条目</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>COMPLETED_TASKS_ARCHIVE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">161行（会话1-12）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">135 行（会话 3-12）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-26 行</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sessions/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20个文件</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10个文件</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-10个文件</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>备份/</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">不存在</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1次寒潮（10个已归档会话）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 冷藏包</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>行数上的收益不大——项目还年轻，12 场会话——但重要的是<strong>机制已到位</strong>. 下一次自动轮换将在第 20 次会话时触发，或者在达到 500 行 EAGER 时更早触发。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_人机课程">人机课程</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>这次 048 会话教会了我一些关于与 AI 代理协作的根本性东西。</p>
+</div>
+<div class="paragraph">
+<p>智能体有一种自然的偏差：它试图<strong>优化</strong>, à <strong>简化</strong>, à <strong>消除冗余</strong>。这是一个被训练来生成干净、简洁回答的系统的偏差。面对一个丰富且多维的数据集，它的第一反应是将其简化到最简形式。</p>
+</div>
+<div class="paragraph">
+<p>而人类则有着不同的直觉：他预感到结构化冗余是一种<strong>优势</strong>，不是缺陷。同一现实的不同视角的多样性，恰恰是日后能够进行高质量提炼的关键。</p>
+</div>
+<div class="paragraph">
+<p>并不是代理错了。而是它的“最优”并非我的最优。代理优化的目标是<strong>现在</strong>— 即时上下文，对所提问题的快速回答。人类优化是为了<strong>未来</strong>— 能够在三个月或三年后找回、交叉比对、提炼的能力。</p>
+</div>
+<div class="paragraph">
+<p>（未提供待翻译文本） 我要的是原始材料。你的思考过程，你的犹豫，你对我的问题的回答。不是你的总结。总结我比你更擅长。我要的是原始素材。 <em>__</em></p>
+</div>
+<div class="paragraph">
+<p>我在会话结束时对他说的这句话概括了一切。智能体是生产工具。人类是蒸馏工具。治理并非为了让智能体独自理解一切——而是为了让人类之后能够加工产出的材料。</p>
+</div>
+<div class="paragraph">
+<p>同一冷波是这一哲学的建筑学转译：不丢弃任何东西，不合并任何东西，不重新索引任何东西。原封不动地移动整个包。蒸馏将在之后由人类手工完成。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_上一篇文章的逻辑延续">上一篇文章的逻辑延续</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>如果您已经读过<a href="/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html">关于Eager/Lazy策略的文章</a>，您将认出自然进展：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>第0108条</strong>— Eager/Lazy 治理：*如何*将智能体上下文结构化为两个可用性级别</p>
+</li>
+<li>
+<p><strong>本条款0110</strong>— 备份机制：*如何*让这个上下文老化，而在它变得过于庞大时不丢失它</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>第一篇文章回答的问题是：「智能体在两次会话之间什么都不记得，如何给它一个记忆？」</p>
+</div>
+<div class="paragraph">
+<p>后者回答了必然由前者引出的问题：“记忆会随着每次会话不断增大，如何防止它让智能体不堪重负，同时又不将其清除？”</p>
+</div>
+<div class="paragraph">
+<p>答案在于一个模式：<strong>热/温/冷</strong>，应用于治理文件。并且作为一项原则：<strong>永不丢失任何东西，始终重新安置一切</strong>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_链接">链接</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>上一篇文章：<a href="/blog/2026/0108_gouvernance_agent_opencode_eager_lazy_post.html">用 AsciiDoc 治理 AI 智能体</a></p>
+</li>
+<li>
+<p>我的网站：https://cheroliv.com</p>
+</li>
+<li>
+<p>项目`magic-stick` : <a href="https://github.com/cheroliv/magic-stick" class="bare">https://github.com/cheroliv/magic-stick</a></p>
+</li>
+</ul>
+</div>
+<hr>
+<div class="paragraph">
+<p><strong>一个好的治理体系从不删除数据。它会将其归档。</strong></p>
+</div>
+</div>
+</div></div>
+
+            <!-- Articles connexes (liens internes SEO) -->
+            
+                
+                    <section class="mt-5 pt-4 border-top">
+                        <h2 class="h4 mb-3">相关文章</h2>
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0126_hyperframes_asciidoc_video_post.html" class="fw-semibold">HyperFrames-Gradle: 将 AsciiDoc 转换为 MP4 视频</a>
+                                    <br/><small class="text-muted">31 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0125_audit_conso_opencode_methodologie_comparaison_prix_llm_post.html" class="fw-semibold">我的LLM消费审计：SQLite、OpenCode、Ollama Cloud，以及为什么我的Pro订阅正在颠覆全球市场</a>
+                                    <br/><small class="text-muted">18 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0124_architecture_plugin_gradle_racine_consommateur_independant_post.html" class="fw-semibold">L&#39;Architecture « 插件独立+消费者根 » : 为什么我的Gradle构建会重复？</a>
+                                    <br/><small class="text-muted">14 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                                <div class="mb-2">
+                                    <a href="../../blog/2026/0123_knowledge_graph_moteur_recommandation_articles_connexes_post.html" class="fw-semibold">知识图谱作为推荐引擎：我如何终结了按时间顺序排列的“相关文章”</a>
+                                    <br/><small class="text-muted">12 May 2026</small>
+                                </div>
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                            
+                        
+                    </section>
+                
+            
+
+            <!-- Section Commentaires Disqus -->
+            <section id="disqus_thread" class="mt-5"></section>
+            <script>
+                /*<![CDATA[*/
+                var disqus_identifier = "blog\/2026\/0110_mecanisme_backup_contexte_agent_post.html";
+
+                (({disqus_shortname, document}) => {
+                    injectScript('//' + disqus_shortname + '.disqus.com/embed.js');
+                    injectScript('//' + disqus_shortname + '.disqus.com/count.js');
+
+                    function injectScript(url) {
+                        const s = document.createElement('script');
+                        s.async = true;
+                        s.src = url;
+                        (document.head || document.body).appendChild(s);
+                    }
+                })({'disqus_shortname': 'cheroliv', 'document': document});
+                /*]]>*/
+            </script>
+            <noscript>
+                <div class="alert alert-warning">
+                    请启用 JavaScript 以查看
+                    <a href="https://disqus.com/?ref_noscript" class="alert-link">由 Disqus 提供的评论</a>.
+                </div>
+            </noscript>
+
+        </article>
+    </main>
+</div>
+
+<div>
+    <!-- Footer -->
+    <footer class="enhanced-footer" data-pagefind-ignore>
+        <div class="container">
+            <div class="row">
+                <!-- Brand Section -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="fw-bold">
+                        <i class="bi bi-code-slash me-2"></i>
+                        CHEROLIV
+                    </h5>
+                    <p class="footer-description">
+                        专注于教学工程的开发培训师。
+设计创新的 e-learning 解决方案，以变革学习方式。
+                    </p>
+                    <div class="social-icons">
+                        <a href="https://github.com/cheroliv" target="_blank" aria-label="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <!--                        <a href="#" aria-label="LinkedIn">-->
+                        <!--                            <i class="fab fa-linkedin-in"></i>-->
+                        <!--                        </a>-->
+                        <!--                        <a href="#" aria-label="Twitter">-->
+                        <!--                            <i class="fab fa-twitter"></i>-->
+                        <!--                        </a>-->
+                        <a href="feed.xml" aria-label="RSS 馈送">
+                            <i class="fas fa-rss"></i>
+                        </a>
+                        <a href="../../index.html#contact" aria-label="联系方式">
+                            <i class="fas fa-paper-plane"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">导航</h6>
+                    <ul class="footer-links">
+                        <li><a href="../../index.html"><i class="bi bi-chevron-right"></i>首页</a></li>
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#about'"><i class="bi bi-chevron-right"></i>À propos</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'index.html#services'"><i class="bi bi-chevron-right"></i>Services</a></li>-->
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#portfolio'"><i class="bi bi-chevron-right"></i>Portfolio</a></li>-->
+                        <li><a href="../../blog.html"><i class="bi bi-chevron-right"></i>博客</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h6 class="fw-bold">资源</h6>
+                    <ul class="footer-links">
+                        <!--                        <li><a th:href="${content.rootpath} + 'index.html#formations'"><i class="bi bi-book"></i>Formations</a></li>-->
+<!--                        <li><a th:href="${content.rootpath} + 'blog.html'"><i class="bi bi-journal-text"></i>Articles</a></li>-->
+                        <li><a href="../../archive.html"><i class="bi bi-archive"></i>档案</a></li>
+<!--                        <li><a><i class="bi bi-journal-bookmark"></i>Mémos</a></li>-->
+                        <li><a href="https://pages-content.github.io/slides/" target="_blank"><i class="fa-regular fa-file-powerpoint"></i> 幻灯片</a></li>
+                        <li><a href="https://talaria-formation.github.io/formations/index.html" target="_blank"><i class="fa-solid fa-graduation-cap"></i> 培训</a></li>
+                        <li><a href="https://cccp.education/magic-stick/" target="_blank"><i class="fa-brands fa-linux"></i> 可启动U盘</a></li>
+                        <!--                        <li><a href="#"><i class="bi bi-file-earmark-pdf"></i>Documentation</a></li>-->
+                        <!--                        <li><a href="#"><i class="bi bi-youtube"></i>Tutoriels vidéo</a></li>-->
+                    </ul>
+                </div>
+
+                <!-- Contact Section -->
+<!--                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">-->
+<!--                    <h6 class="fw-bold">Me contacter</h6>-->
+<!--                    <p class="mb-3">Une question ? Un projet ? N'hésitez pas à me contacter.</p>-->
+<!--                    <ul class="contact-info">-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-envelope-fill"></i>-->
+<!--                            <a th:href="${content.rootpath} + 'index.html#contact'">-->
+<!--                                Formulaire de contact-->
+<!--                            </a>-->
+<!--                        </li>-->
+<!--                        <li>-->
+<!--                            <i class="bi bi-clock-fill"></i>-->
+<!--                            <span>Réponse sous 24-48h</span>-->
+<!--                        </li>-->
+<!--                    </ul>-->
+<!--                </div>-->
+
+                <!-- Location Section -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="fw-bold">本地化</h6>
+                    <p class="mb-3">总部位于巴黎大区，可提供全法境内及远程服务。</p>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span>法兰西岛大区，法国</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-globe"></i>
+                            <span>支持远程办公</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-pin-map-fill"></i>
+                            <span>在法国境内旅行</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <hr class="footer-divider">
+            <div class="footer-bottom">
+                <p>&copy; 2018-<span>2026</span> Cheroliv。版权所有。</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <!-- Firebase JS SDK (modular) — modulepreload avec SRI (les import ES n'acceptent pas integrity) -->
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js" integrity="sha384-P+iFrwsiok461zJMFNzaLCJ6d5taHsN2f/1LvJIbpS0rtmujFeLbSOgCXf/crZvt" crossorigin="anonymous">
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js" integrity="sha384-6QxeL5G6MDbdIGSX2HReBbwKEUGqiWqrrPjOdXy5yiS4yusI+qIuowuPhggbLsPm" crossorigin="anonymous">
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDa6zTpcWtA3qZarwK7Z7oMXxjxD33np3c",
+            authDomain: "cheroliv-contact.firebaseapp.com",
+            projectId: "cheroliv-contact",
+            storageBucket: "cheroliv-contact.firebasestorage.app",
+            messagingSenderId: "165984851604",
+            appId: "1:165984851604:web:6f99abe1747c81fa718681"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.__FIREBASE__ = { db, collection, addDoc, serverTimestamp };
+    </script>
+    <!-- highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/go.min.js" integrity="sha384-HdearVH8cyfzwBIQOjL/6dSEmZxQ5rJRezN7spps8E7iu+R6utS8c2ab0AgBNFfH" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js" integrity="sha384-Tm1Og6d1FV5GOFgkfZWi7DcSeMEA05xEeZfifgFC5IH6xxfoXwg5PaNNxrX4yinC" crossorigin="anonymous"></script>
+    <script>hljs.highlightAll();</script>
+    <!-- intl-tel-input JS -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.1/build/js/intlTelInput.min.js" integrity="sha384-tu2ddrBDiy1H44Ve2/1KjirLOOghLqZja42n/44oo+uDwcXF5oaxhu6Xi2zZr9nE" crossorigin="anonymous"></script>
+    <!-- Custom JS -->
+    <script src="../../js/script.js"></script>
+    <script src="../../js/contact.js"></script>
+    <script src="../../js/search-pagefind.js"></script>
+<!-- CONTACT-SEC: bakery — Turnstile API (async, non bloquant) -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</div>
+</body>
+</html>
